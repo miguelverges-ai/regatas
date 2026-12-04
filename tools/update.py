@@ -172,8 +172,8 @@ def surname_first(n):
 def norm_cat(c):
     """Unifica nombres de categoría según config.json (p. ej. u15M -> Sub16M)."""
     c = c.replace(' ', '')
-    m = re.match(r'^(.*?)([MW]?)$', c)
-    base, g = m.group(1), m.group(2)
+    m = re.match(r'^(.*?)([MWF]?)$', c)
+    base, g = m.group(1), m.group(2).replace('F', 'W')  # F (femenino) = W
     base = re.sub(r'^SUB', 'Sub', base)
     return CFG.get('cat_alias', {}).get(base, base) + g
 
