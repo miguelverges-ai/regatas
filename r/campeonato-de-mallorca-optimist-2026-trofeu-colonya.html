@@ -1,0 +1,977 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+</style></head><body>
+<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0F58BF"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png"><title>Campeonato de Mallorca Optimist 2026 - TROFEU COLONYA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* Layout: sticky discard selector, three leader cards, then a scoresheet with one row per sailor and heat-coloured race cells */
+  --bg: #F1F5F8;
+  --surface: #FFFFFF;
+  --ink: #0E2231;
+  --muted: #566B7A;
+  --line: #D7E0E7;
+  --line-strong: #B4C2CD;
+  --accent: #0F58BF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3EEFC;
+  --up: #117A49;
+  --down: #B3261E;
+  --warn: #9A5B00;
+  --club: #D9480F;
+  --club-bg: #FFE8D6;
+  --f-head: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1721; --surface: #112230; --ink: #E5EDF3; --muted: #92A5B4;
+    --line: #223647; --line-strong: #3A5268; --accent: #5DA5F7; --accent-ink: #06131F;
+    --accent-soft: #15304B; --up: #4CC38A; --down: #F28B82; --warn: #F2B35E; --club: #FF9B5E; --club-bg: #3D2412; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1721; --surface: #112230; --ink: #E5EDF3; --muted: #92A5B4;
+  --line: #223647; --line-strong: #3A5268; --accent: #5DA5F7; --accent-ink: #06131F;
+  --accent-soft: #15304B; --up: #4CC38A; --down: #F28B82; --warn: #F2B35E; --club: #FF9B5E; --club-bg: #3D2412; color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.app { max-width: 1040px; margin-inline: auto; }
+.app.wide { max-width: 1240px; }
+.sheet.projecting { --cw: 40px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.eyebrow {
+  margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  margin: 6px 0 4px; font-family: var(--f-head); font-weight: 800;
+  font-size: clamp(26px, 5vw, 40px); line-height: 1.05; text-wrap: balance;
+}
+.sub { margin: 0; color: var(--muted); }
+
+/* discard selector */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin-top: 18px; padding-block: 10px; background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.bar-t { display: block; font-family: var(--f-head); font-weight: 700; font-size: 16px; line-height: 1.1; }
+.bar-h { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.seg {
+  display: inline-flex; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 10px;
+}
+.seg button {
+  width: 42px; height: 42px; border: 0; background: transparent; cursor: pointer;
+  font-family: var(--f-mono); font-size: 16px; font-weight: 600;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--accent-soft); }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.pdw { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.pdw[hidden] { display: none; }
+.pdw select { height: 42px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); }
+.proj { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+#pseg button { width: auto; min-width: 42px; padding: 0 12px; }
+.phint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12.5px; max-width: 80ch; }
+.status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  margin: 12px 0 0; font-size: 14px;
+}
+.ok { color: var(--up); font-weight: 600; }
+.warn { color: var(--down); font-weight: 600; }
+.link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* top de clubes */
+.clubs { margin-top: 16px; padding: 12px 14px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.clubs-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.clubs h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
+.clubs-hd p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.clubs .seg button { width: auto; height: 34px; padding: 0 12px; font-family: var(--f-body); font-size: 13px; font-weight: 600; }
+.cl-head, .cl { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--ng, 5), 58px) 62px 46px; column-gap: 8px; align-items: center; }
+.cl-head { margin-top: 10px; padding: 6px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
+.cl-head span:nth-child(2) { text-align: left; }
+.cl { width: 100%; padding: 9px 6px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+#clist .cl:first-child { border-top: 0; }
+.cl:hover { background: var(--accent-soft); }
+.cl.cg { background: var(--club-bg); box-shadow: inset 4px 0 0 var(--club); }
+.cl.cg .cnm { color: var(--club); }
+.cl.on { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rk { font-family: var(--f-head); font-weight: 800; font-size: 17px; color: var(--accent); text-align: center; }
+.cn { min-width: 0; }
+.cnm { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.cb { display: block; height: 6px; margin-top: 5px; }
+.cb i { display: block; height: 100%; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.cb u { display: block; height: 100%; background: var(--up); text-decoration: none; }
+.cells, .cs { display: contents; }
+.cc { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.cc b { font-weight: 600; }
+.cc small { font-size: 11px; }
+.cc.hq b { color: var(--up); }
+.cc[data-g] { cursor: pointer; border-radius: 6px; }
+.cc[data-g]:hover { background: var(--accent-soft); }
+.cc.on { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+.chb { padding: 3px 0; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.chb:hover { background: var(--accent-soft); }
+.chb.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.cc::before { display: none; content: attr(data-l); font-family: var(--f-body); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ct { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--up); }
+.creg { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.lb { display: none; }
+#cmore { display: block; margin: 4px auto 6px; padding: 8px 12px; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.filters input, .filters select {
+  height: 40px; padding: 0 10px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 8px; min-width: 0;
+}
+#q { flex: 1 1 220px; }
+.filters select { flex: 1 1 140px; max-width: 100%; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 14px; }
+.count { color: var(--muted); font-size: 13px; }
+.tools-r { display: flex; gap: 14px; align-items: center; }
+.btn {
+  height: 36px; padding: 0 14px; background: transparent; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600;
+}
+.btn:hover { background: var(--accent-soft); }
+#copyfb { margin-top: 8px; }
+#copyfb p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+#copybox {
+  width: 100%; box-sizing: border-box; padding: 8px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 8px; font-family: var(--f-mono); font-size: 12px;
+}
+
+/* scoresheet */
+.sheet { margin-top: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.hd, .row {
+  display: grid; grid-template-columns: 76px minmax(0, 1fr) calc(var(--nc, 7) * (var(--cw, 46px) + 6px) - 6px) 112px 58px 62px 62px;
+  column-gap: 14px; align-items: center; padding: 10px 14px;
+}
+.hd {
+  background: var(--bg); border-bottom: 1px solid var(--line); color: var(--muted);
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+}
+.hd .rc { display: grid; grid-template-columns: repeat(var(--nc, 7), var(--cw, 46px)); gap: 6px; text-align: center; }
+.hd .r { text-align: right; }
+.row + .row { border-top: 1px solid var(--line); }
+.row.cg { background: var(--club-bg); box-shadow: inset 5px 0 0 var(--club); }
+.row.cg .meta .club { color: var(--club); font-weight: 600; }
+.meta .c27 { font-family: var(--f-mono); font-size: 11.5px; }
+.fp {
+  align-self: flex-start; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.reg { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.spark { display: block; width: 112px; height: 30px; overflow: visible; }
+.spark .mean { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.spark .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+.spark .pt { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+.spark .pt.d { fill: var(--surface); }
+.rl { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.rl.e { color: var(--up); }
+.rl.v { color: var(--warn); }
+.rl.i { color: var(--down); }
+.rl small { font-weight: 500; color: var(--muted); }
+.pos { display: flex; flex-direction: column; gap: 3px; }
+.pos b { font-family: var(--f-head); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.row.top .pos b { color: var(--accent); }
+.mv { font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1; }
+.mv.up { color: var(--up); }
+.mv.down { color: var(--down); }
+.nm { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.sn { font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.sail { font-family: var(--f-mono); }
+.fr { color: var(--accent); font-weight: 600; }
+.races { display: grid; grid-template-columns: repeat(var(--nc, 7), var(--cw, 46px)); gap: 6px; }
+.c {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 36px; border-radius: 6px; line-height: 1.1;
+  background: color-mix(in srgb, var(--accent) var(--h), var(--surface));
+  font-family: var(--f-mono); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.c::before { display: none; content: attr(data-r); margin-bottom: 3px; font-family: var(--f-body); font-size: 9px; font-weight: 500; letter-spacing: .06em; color: var(--muted); line-height: 1; }
+.c .cd { margin-top: 1px; font-style: normal; font-size: 8px; font-weight: 600; letter-spacing: .05em; line-height: 1; opacity: .85; }
+.c.pj { background: var(--accent-soft); border: 1px dashed var(--accent); color: var(--accent); font-style: italic; font-size: 11px; font-weight: 600; }
+.c.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
+.c.pj.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
+.sc { display: contents; }
+.tot, .net { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.tot { color: var(--muted); font-size: 14px; }
+.avg { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--accent); }
+.net { font-size: 18px; font-weight: 600; }
+.lbl { display: none; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+.qrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.qleg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.qleg b { color: var(--ink); font-weight: 600; }
+.qonly { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); font-weight: 500; }
+.qonly input { width: 16px; height: 16px; accent-color: var(--up); }
+.qi { display: inline-flex; vertical-align: -3px; color: var(--up); }
+.nm .qi { margin-right: 5px; }
+.qc { color: var(--up); font-weight: 600; }
+.links { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.links h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
+.links p { margin: 3px 0 10px; color: var(--muted); font-size: 12.5px; }
+.links ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.links a { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.links a:hover { border-color: var(--accent); }
+.links a b { color: var(--accent); font-size: 14.5px; }
+.links a b::after { content: " ↗"; }
+.links a span { font-size: 12px; color: var(--muted); }
+.notes { max-width: 70ch; margin: 24px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.notes li + li { margin-top: 6px; }
+.src { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); }
+
+@media (max-width: 819px) {
+  .hd { display: none; }
+  .cl-head { display: none; }
+  .cl { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "rk cn cs" "cells cells cells"; gap: 8px 8px; padding: 10px 4px; }
+  .rk { grid-area: rk; align-self: start; font-size: 16px; }
+  .cn { grid-area: cn; }
+  .cs { grid-area: cs; display: flex; gap: 12px; align-items: flex-start; }
+  .ct, .creg { display: flex; flex-direction: column; align-items: flex-end; font-size: 15px; }
+  .lb { display: block; font-family: var(--f-body); font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .cells { grid-area: cells; display: grid; grid-template-columns: repeat(var(--ng, 5), minmax(0, 1fr)); gap: 4px; }
+  .cc { display: block; padding: 4px 0; border-radius: 6px; background: var(--bg); }
+  .cc::before { display: block; }
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "pos id sc" "races races races" "reg reg reg";
+    gap: 10px 10px; padding: 12px;
+  }
+  .pos { grid-area: pos; }
+  .id { grid-area: id; min-width: 0; }
+  .reg { grid-area: reg; flex-direction: row; align-items: center; gap: 10px; }
+  .sc { grid-area: sc; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .net { order: -1; font-size: 22px; }
+  .lbl { display: inline; margin-right: 6px; font-family: var(--f-body); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .races { grid-area: races; grid-template-columns: repeat(var(--nc, 7), minmax(0, 1fr)); gap: 5px; }
+  .c { height: auto; min-height: 46px; padding: 4px 0; }
+  .c::before { display: block; }
+}
+@media (max-width: 560px) {
+  body { font-size: 13px; padding-block: 12px 32px; }
+  .eyebrow { font-size: 10px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .sub { font-size: 12px; }
+  .bar { margin-top: 10px; padding-block: 6px; }
+  .bar-in { gap: 6px 12px; }
+  .bar-t { font-size: 14px; }
+  .bar-h { font-size: 11px; margin-top: 1px; }
+  .seg button { width: 34px; height: 34px; font-size: 14px; }
+  #pseg button { min-width: 34px; padding: 0 10px; }
+  .pdw select { height: 34px; font-size: 13px; }
+  .pdw { font-size: 11.5px; }
+  .phint { font-size: 11.5px; }
+  .c.pj { font-size: 9.5px; }
+  .status { font-size: 12px; margin-top: 8px; gap: 4px 10px; }
+  .clubs { margin-top: 10px; padding: 10px 10px 4px; border-radius: 10px; }
+  .clubs h2 { font-size: 14px; }
+  .clubs-hd p { font-size: 11.5px; }
+  .clubs .seg button { height: 30px; padding: 0 10px; font-size: 12px; }
+  .cnm { font-size: 13px; }
+  .cc { font-size: 12px; }
+  .filters { margin-top: 12px; gap: 6px; }
+  .filters input, .filters select { height: 34px; font-size: 16px; padding: 0 8px; }
+  .tools { margin-top: 8px; }
+  .count { font-size: 11.5px; }
+  .btn { height: 28px; padding: 0 10px; font-size: 12px; }
+  .sheet { border-radius: 10px; }
+  .row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 8px; padding: 8px 10px; }
+  .fp { font-size: 9.5px; padding: 0 5px; }
+  .spark { width: 100px; height: 24px; }
+  .rl { font-size: 10.5px; }
+  .pos b { font-size: 16px; }
+  .mv { font-size: 9.5px; }
+  .nm { font-size: 12.5px; }
+  .meta { font-size: 10.5px; gap: 1px 8px; margin-top: 2px; }
+  .net { font-size: 17px; }
+  .tot { font-size: 11px; }
+  .avg { font-size: 11px; }
+  .lbl { font-size: 8.5px; }
+  .races { gap: 3px; }
+  .c { min-height: 34px; padding: 3px 0; border-radius: 5px; font-size: 11.5px; }
+  .c::before { font-size: 7.5px; margin-bottom: 2px; }
+  .c .cd { font-size: 7px; }
+  .notes { font-size: 11.5px; margin-top: 16px; }
+  .qrow { font-size: 11.5px; }
+  .src { font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seg button, .btn { transition: background-color .12s ease; }
+}
+.ct, .cc.hq, .cl-head span:nth-last-child(2) { visibility: hidden; }
+</style>
+
+<div class="app" id="app">
+  <header>
+    <a class="back" href="../">← Todas las regatas</a>
+    <p class="eyebrow">Federación Balear de Vela</p>
+    <h1>Campeonato de Mallorca Optimist 2026 - TROFEU COLONYA</h1>
+    <p class="sub">Optimist · 113 regatistas · 6 pruebas</p>
+  </header>
+
+  <div class="bar">
+    <div class="bar-in">
+      <div>
+        <span class="bar-t" id="seglabel">Descartes</span>
+        <span class="bar-h" id="hint"></span>
+      </div>
+      <div class="seg" id="seg" role="radiogroup" aria-labelledby="seglabel">
+        <button type="button" role="radio" data-n="0" aria-label="0 descartes">0</button>
+        <button type="button" role="radio" data-n="1" aria-label="1 descarte">1</button>
+        <button type="button" role="radio" data-n="2" aria-label="2 descartes">2</button>
+        <button type="button" role="radio" data-n="3" aria-label="3 descartes">3</button>
+        <button type="button" role="radio" data-n="4" aria-label="4 descartes">4</button>
+        <button type="button" role="radio" data-n="5" aria-label="5 descartes">5</button>
+      </div>
+      <label class="pdw" id="pdwrap" for="pd" hidden><span>Descartes proyección</span><select id="pd"></select></label>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <div class="proj">
+    <span class="bar-t" id="plabel">Proyección</span>
+    <div class="seg" id="pseg" role="radiogroup" aria-labelledby="plabel">
+      <button type="button" role="radio" data-k="0" aria-label="Sin regatas proyectadas">Sin</button>
+      <button type="button" role="radio" data-k="1" aria-label="1 regata proyectada">+1</button>
+      <button type="button" role="radio" data-k="2" aria-label="2 regatas proyectadas">+2</button>
+      <button type="button" role="radio" data-k="3" aria-label="3 regatas proyectadas">+3</button>
+    </div>
+    <p class="phint" id="phint"></p>
+  </div>
+
+  <div class="qrow" hidden><span id="qcount"></span><input type="checkbox" id="onlyq"></div>
+
+  <section class="clubs" id="clubs" aria-labelledby="clt">
+    <div class="clubs-hd">
+      <div>
+        <h2 id="clt">Top de clubes</h2>
+        <p id="clsub"></p>
+      </div>
+      <div class="seg" id="cseg" role="radiogroup" aria-label="Ordenar clubes por">
+        <button type="button" role="radio" data-s="q">Clasificados</button>
+        <button type="button" role="radio" data-s="n">Regatistas</button>
+      </div>
+    </div>
+    <div class="cl-head" id="clhead">
+      <span></span><span>Club</span><button type="button" class="chb" data-g="u16W" title="Filtrar por u16W">u16W</button><button type="button" class="chb" data-g="u15W" title="Filtrar por u15W">u15W</button><button type="button" class="chb" data-g="u15M" title="Filtrar por u15M">u15M</button><button type="button" class="chb" data-g="u13W" title="Filtrar por u13W">u13W</button><button type="button" class="chb" data-g="u13M" title="Filtrar por u13M">u13M</button><button type="button" class="chb" data-g="u11W" title="Filtrar por u11W">u11W</button><button type="button" class="chb" data-g="u11M" title="Filtrar por u11M">u11M</button><span>Clasif.</span><span>Reg.</span>
+    </div>
+    <div id="clist"></div>
+    <button type="button" class="link" id="cmore" hidden></button>
+  </section>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Buscar por nombre, club o vela" aria-label="Buscar regatista">
+    <select id="cat" aria-label="Categoría"></select>
+    <select id="club" aria-label="Club"></select>
+    <select id="c27" aria-label="Categoría base"></select>
+    <select id="g27" aria-label="Género "></select>
+  </div>
+
+  <div class="tools">
+    <span class="count" id="count"></span>
+    <span class="tools-r">
+      <button type="button" class="link" id="clear" hidden>Quitar filtros</button>
+      <button type="button" class="btn" id="copy">Copiar tabla</button>
+    </span>
+  </div>
+  <div id="copyfb" hidden>
+    <p>El navegador no permite copiar solo. Selecciona el texto, cópialo con Ctrl+C o Cmd+C y pégalo en Google Sheets.</p>
+    <textarea id="copybox" rows="6" readonly></textarea>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="hd" aria-hidden="true">
+      <span>Pos</span>
+      <span>Regatista</span>
+      <div class="rc" id="rc"></div>
+      <span>Regularidad</span>
+      <span class="r">Total</span>
+      <span class="r">Neto</span>
+      <span class="r">Media</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <ul class="notes">
+    <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
+    <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
+    <li>Las categorías y el género salen de la propia web de la regata.</li>
+    <li>Media es el puesto medio de las pruebas que cuentan: la puntuación neta dividida entre las pruebas que quedan tras los descartes. Cambia con el selector de descartes.</li>
+    <li>Top de clubes: cada fila muestra, por categoría, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta todos los regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
+    
+    <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
+    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 114, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 12 puestos, variable de 12 a 24 e irregular de 24 o más. Se calcula con las 6 pruebas, sin quitar descartes.</li>
+    <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 114). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
+  </ul>
+  <section class="links" aria-labelledby="lk">
+    <h2 id="lk">Enlaces de interés</h2>
+    <p>Para validar los datos con las fuentes oficiales.</p>
+    <ul>
+      <li><a href="https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist - TROFEU COLONYA 2026</b><span>Resultados oficiales</span></a></li>
+    </ul>
+  </section>
+  <p class="src">Datos: Campeonato de Mallorca Optimist - TROFEU COLONYA 2026. 6 pruebas, 1 descarte. Leído el 04/12/2026 23:50.</p>
+</div>
+
+<script>
+(function () {
+  // <logic>
+  const CFG = {"NR":6,"OFFICIAL":1,"HOME":"CN Cala Gamba","QUOTA":{},"GROUPS":["u16W","u15W","u15M","u13W","u13M","u11W","u11M"],"MERGE":[],"BASES":["u16","u15","u13","u11"],"CATS":["u16W","u15W","u15M","u13W","u13M","u11W","u11M"],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
+  const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
+  const HOME = CFG.HOME;
+  // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
+  const DATA = [
+    ["ESP 3457","LOPEZ ROMERO, Beltran","CN s'Arenal","#CNAPOWER","u15M",[13,2,2,1,1,1],20,7],
+    ["ESP 586","NUESCHEN BARDAVIO, Bruno","CN s'Arenal","#CNAPOWER","u15M",[4,2,3,16,1,4],30,14],
+    ["ESP 3668","JAUME PANIZA, Bartomeu","CN s'Arenal","#CNAPOWER","u15M",[3,1,1,6,5,7],23,16],
+    ["ESP 2337","CORONADO GARCIA, Mario","CMSAP - C'an Pastilla","","u13M",[2,10,3,2,6,3],26,16],
+    ["ESP 3719","PALOU, Jan","RCN Palma","TEAM RCNP","u15M",[1,3,8,4,11,1],28,17],
+    ["ESP ITA 275","NUESCHEN BARDAVIO, Luca","CN s'Arenal","#CNAPOWER","u15M",[2,1,13,2,8,5],31,18],
+    ["ESP 3273","SÁNCHEZ BORRÁS, Aina","CN s'Arenal","#CNAPOWER","u13W",[10,7,1,4,4,4],30,20],
+    ["ESP 3583","OOSTERHAVEN, Maud","CN s'Arenal","#CNAPOWER","u15W",[1,8,6,16,2,11],44,28],
+    ["ESP 3627","MENARGUEZ, Andrea","CMSAP - C'an Pastilla","","u15W",[7,13,2,5,15,2],44,29],
+    ["ESP 3477","LLULL, Miquel","RCN Palma","TEAM RCNP","u13M",[8,10,12,9,3,2],44,32],
+    ["ESP 4002","HORTA TRIAY, Jan","CN s'Arenal","#CNAPOWER","u15M",[4,7,4,10,21,8],54,33],
+    ["ESP 3510","BURGUÉS, Pedro","RCN Palma","TEAM RCNP","u15M",[6,5,14,6,3,14],48,34],
+    ["ESP 3573","ADROVER MORENO, Carme","CN Ràpita","","u15W",[9,8,5,17,2,11],52,35],
+    ["ESP 3380","SALVÀ ÁLVAREZ, Tomás","CN s'Arenal","#CNAPOWER","u15M",[59,5,5,14,11,6],100,41,{"0":"UFD"}],
+    ["ESP 36","OSHA, Mary-Anne","RCN Palma","TEAM RCNP","u15W",[7,18,10,14,5,6],60,42],
+    ["ESP 3272","PALMER VILLALONGA, Mia","CN s'Arenal","#CNAPOWER","u15W",[15,3,7,3,16,58],102,44,{"5":"DNC"}],
+    ["ESP 3137","TRAPERO ABAD, Dario","CMSAP - C'an Pastilla","","u15M",[18,6,10,5,9,17],65,47],
+    ["ESP 3872","ORELL, Joan","CN Cala Gamba","","u13M",[5,11,11,29,14,7],77,48],
+    ["ESP 2519","ESTECHE ESCANDELL, Laia","CN s'Arenal","#CNAPOWER","u15W",[13,20,9,3,6,25],76,51],
+    ["ESP 3524","MOLLOY, Ted","RCN Palma","TEAM RCNP","u15M",[8,6,8,26,14,23],85,59],
+    ["ESP 3667","FORTEZA-REY, Martina","RCN Palma","TEAM RCNP","u15W",[23,4,24,8,15,10],84,60],
+    ["ESP 3424","SANZ MERCER, Alvaro","RCN Palma","TEAM RCNP","u15M",[16,59,22,10,7,5],119,60,{"1":"UFD"}],
+    ["ESP 1606","MORRO APERADOR, Borja","CM Mahón","VELA LIGERA STORE / GOLDWINDS","u11M",[14,15,11,15,22,8],85,63],
+    ["ESP 356","GALIANA PLOMER, Angel","CN Cala Gamba","","u13M",[3,12,37,1,31,17],101,64],
+    ["ESP 3536","JIMENEZ GONZALEZ, Diego","CN s'Arenal","#CNAPOWER","u15M",[20,11,6,20,17,10],84,64],
+    ["ESP 4007","JUAN DE SENTMENAT, Javier","RCN Palma","TEAM RCNP","u15M",[11,4,23,24,21,9],92,68],
+    ["ESP 363","SALES, Bruno","RCN Palma","TEAM RCNP","u15M",[12,15,59,9,16,16],127,68,{"2":"DNC"}],
+    ["ESP 2613","PICORNELL FIOL, Carla","CN Cala Gamba","","u13W",[15,21,7,34,27,3],107,73],
+    ["ESP 3304","DE VILLALONGA SUÁREZ, Carlota","CN s'Arenal","#CNAPOWER","u15W",[35,21,9,12,4,29],110,75],
+    ["ESP 3576","VERGES, Marta","CN Cala Gamba","","u15W",[6,13,59,36,7,13],134,75,{"2":"UFD"}],
+    ["ESP 3663","CLAR, Martí","CN s'Estanyol","","u13M",[12,37,4,11,25,24],113,76],
+    ["ESP 3574","ZAYNOUN MARTORELL, Marta","CMSAP - C'an Pastilla","","u13W",[14,19,16,17,13,28],107,79],
+    ["ESP 3287","VICENS REUS, Tristán","CN Cala Gamba","","u15M",[17,9,31,29,12,14],112,81],
+    ["ESP 3695","PALMERO, Martina","CN s'Estanyol","","u13W",[59,9,18,13,17,25],141,82,{"0":"UFD"}],
+    ["ESP 3334","FRUTOS, Elena","RCN Palma","TEAM RCNP","u13W",[32,14,30,18,8,13],115,83],
+    ["ESP 426","MARTI, Alex","RCN Pto Pollença","","u13M",[25,59,16,7,22,15],144,85,{"1":"UFD"}],
+    ["ESP 3462","JIMENEZ-ALFARO FACUNDO, Luca","RCN Palma","TEAM RCNP","u13M",[21,33,14,11,24,15],118,85],
+    ["ESP 3718","PERALES, Daena","CN Cala Gamba","CASA MIA","u15W",[59,14,27,15,18,12],145,86,{"0":"UFD"}],
+    ["ESP 3707","LAWRENCE, James","RCN Palma","TEAM RCNP","u13M",[18,26,30,24,10,9],117,87],
+    ["ESP 3649","ADROVER, Lluc","CN Ràpita","","u13M",[31,25,19,8,13,23],119,88],
+    ["ESP 2644","CALDENTEY, Marc","CN s'Arenal","#CNAPOWER","u11M",[26,22,12,21,9,35],125,90],
+    ["ESP 3399","GINER NAVARRO, Lucas","RCN Palma","TEAM RCNP","u13M",[27,23,38,12,10,21],131,93],
+    ["ESP 2320","GAYA PAYERAS, Bruno","CN Ràpita","","u13M",[22,18,21,27,12,20],120,93],
+    ["ESP 3631","MATAS, Antoni","RCN Palma","TEAM RCNP","u15M",[16,12,29,34,23,18],132,98],
+    ["ESP 3174","RIGO GINARD, Maria Pau","CN Ràpita","","u13W",[9,28,25,30,18,19],129,99],
+    ["ESP 3106","MAS, Marti","CN Ràpita","","u15M",[19,59,17,23,25,16],159,100,{"1":"UFD"}],
+    ["ESP 3721","IVANOV, Nikolai","CN s'Estanyol","","u15M",[5,16,49,18,29,33],150,101],
+    ["ESP 2790","TIENZA, Telmo","CN s'Arenal","#CNAPOWER","u13M",[30,27,15,13,33,18],136,103],
+    ["ESP 3075","CORONADO GARCIA, Alonso","CMSAP - C'an Pastilla","","u15M",[25,24,17,41,20,21],148,107],
+    ["ESP 3549","TEBBUT, Carlota","CN s'Estanyol","","u15W",[24,19,35,22,20,22],142,107],
+    ["ESP 86","SÁNCHEZ BORRÁS, Neus","CN s'Arenal","#CNAPOWER","u13W",[21,26,26,35,58,12],178,120,{"4":"UFD"}],
+    ["ESP 3207","FLUXÁ, Maria","CN s'Arenal","#CNAPOWER","u13W",[19,31,26,31,28,19],154,123],
+    ["ESP 2427","GÁMEZ GIL, Sonsoles","CV Puerto d'Andratx","","u13W",[29,28,25,19,30,22],153,123],
+    ["ESP 2829","FERRA GUITIAN, Miguel Pablo","RCN Palma","TEAM RCNP","u13M",[39,34,20,7,33,30],163,124],
+    ["ESP 3567","MUÑOZ, Diego","CN Cala Gamba","","u15M",[10,16,59,26,35,37],183,124,{"2":"UFD"}],
+    ["ESP 2800","MOLINA FARE, Regina","CN Cala Gamba","","u13W",[28,22,23,37,26,27],163,126],
+    ["ESP 2533B","RIZZATO, Luca","CV Puerto d'Andratx","","u15M",[23,17,24,42,36,31],173,131],
+    ["ESP 3478","PICORNELL FIOL, Ona","CN Cala Gamba","","u13W",[30,32,18,42,26,28],176,134],
+    ["ESP 3592","GREÑO FERRARI, Lluc","CN Ràpita","","u13M",[26,31,27,21,30,48],183,135],
+    ["ESP 3436","TRUYOLS TUR, Leonor","RCN Palma","TEAM RCNP","u11W",[11,24,45,20,42,40],182,137],
+    ["ESP 352","CARBONELL MAJORAL, Claudia","CN s'Arenal","#CNAPOWER","u15W",[27,37,21,33,19,38],175,137],
+    ["ESP 2323","GINER NAVARRO, Gonzalo","RCN Palma","TEAM RCNP","u11M",[34,35,22,30,24,31],176,141],
+    ["ESP 3330","BAOS FERRÁ, Marina","CN Cala Gamba","","u11W",[22,30,33,31,39,26],181,142],
+    ["ESP 2776","TORREALBA, Izaro","CN s'Arenal","#CNAPOWER","u13W",[39,17,20,40,35,32],183,143],
+    ["ESP 3606","SAMPOL, Marta","CN Ràpita","","u15W",[36,25,39,39,19,24],182,143],
+    ["ESP 264","SABATER, Marc","CN s'Arenal","#CNAPOWER","u11M",[44,39,15,28,29,35],190,146],
+    ["ESP 2788","DE LA HUERGA, Kenzo","CMSAP - C'an Pastilla","","u13M",[36,38,13,33,32,33],185,147],
+    ["ESP 3148","IGLESIAS, Jon","CV Puerto d'Andratx","","u13M",[28,20,38,35,42,27],190,148],
+    ["ESP 358","PORCEL COMPANY, Lucas","RCN Palma","TEAM RCNP","u11M",[31,30,34,23,44,30],192,148],
+    ["ESP 2303","FERNANDEZ CAÑIZO, Jorge","CN Cala Gamba","","u15M",[37,27,19,38,34,34],189,151],
+    ["ESP 3447","IZQUIERDO GALAN, Olivia","RCN Palma","TEAM RCNP","u13W",[33,34,29,39,32,26],193,154],
+    ["ESP 327","PALMER VILLALONGA, Gabriel","CN s'Arenal","#CNAPOWER","u13M",[29,45,35,32,31,29],201,156],
+    ["ESP 3658","FULLANA, Laia","CN s'Arenal","#CNAPOWER","u11W",[43,38,33,19,28,39],200,157],
+    ["ESP 2669","DURAN FERNANDEZ, Maria","CN Cala Gamba","","u11W",[32,39,32,46,38,20],207,161],
+    ["ESP 2269","CEVALLOS, Hugo","CV Puerto d'Andratx","","u13M",[24,32,34,43,39,34],206,163],
+    ["ESP 253","ENSEÑAT ORTEU, Daniela","CV Puerto d'Andratx","","u15W",[33,42,28,28,34,45],210,165],
+    ["ESP 2642","RODILLA TORRES, Ana Laura","CMSAP - C'an Pastilla","","u13W",[42,46,40,22,23,49],222,173],
+    ["ESP 2532","MAURI-VERA PALACIO, Diego","RCN Palma","TEAM RCNP","u15M",[40,29,44,32,36,46],227,181],
+    ["ESP 3394","VERD, Olivia","CN Cala Gamba","","u11W",[38,23,41,40,40,44],226,182],
+    ["ESP 2534","JIMENEZ, Marc","CV Puerto d'Andratx","","u13M",[17,40,43,44,45,43],232,187],
+    ["ESP 3428","PETROSINO, Liam","CN Portitxol","","u11M",[46,41,40,25,40,41],233,187],
+    ["ESP 2803","Q. ZURITA SOSA, Manuel","RCN Palma","TEAM RCNP","u13M",[38,33,42,37,37,47],234,187],
+    ["ESP 2821","DIAZ, Izan","CN s'Arenal","#CNAPOWER","u13M",[40,43,37,43,27,44],234,190],
+    ["ESP 444","KONITZER, Lukas","CN s'Arenal","#CNAPower","u13M",[45,42,28,47,43,32],237,190],
+    ["ESP 3030","CRESPI FERRER, Lorena","CN Cala Gamba","","u11W",[44,29,42,44,41,36],236,192],
+    ["ESP 111","DE VILLALONGA, Telmo","CN s'Arenal","#CNAPOWER / TELMINATOR","u11M",[37,47,36,36,58,36],250,192,{"4":"UFD"}],
+    ["ESP 2063","PLOTNIKOV, Stepan","CV Puerto d'Andratx","","u13M",[20,49,46,47,58,42],262,204,{"4":"DNC"}],
+    ["ESP 3203","BROOKER-PEEL, Quinn","CN Portitxol","","u11M",[49,43,52,27,47,38],256,204],
+    ["ESP 3493","MERCADAL FULLANA, Joan","CN Ràpita","","u11M",[47,59,41,38,38,40],263,204,{"1":"UFD"}],
+    ["ESP 22","REGALADO COMAS, Marta","CN Portitxol","","u15W",[47,36,45,41,37,49],255,206],
+    ["ESP 3586","GONZÁLEZ, Paula","CN s'Arenal","#CNAPOWER","u13W",[41,48,36,48,47,41],261,213],
+    ["ESP 3643","BOTA, Joan Sebastia","RCN Pto Pollença","","u13M",[43,44,48,52,41,37],265,213],
+    ["ESP ITA 9704","REMESAL SALAS, Adrian","CN Portitxol","","u15M",[34,41,54,50,54,39],272,218],
+    ["ESP 297","DAUREO, Chris","CN Portitxol","","u16W",[51,59,32,45,48,46],281,222,{"1":"DNC"}],
+    ["ESP 2917","DARDER PONS, Claudia","RCN Palma","TEAM RCNP","u13W",[35,36,51,49,58,51],280,222,{"4":"DNC"}],
+    ["ESP 2533","ACEDO BILCHES, Antonio","CN Porto Colom","","u15M",[51,48,39,46,50,42],276,225],
+    ["ESP 754","LIGHT REUS, Timoteo","CV Puerto d'Andratx","","u11M",[53,57,59,25,45,50],289,230,{"2":"DNC"}],
+    ["ESP 2722","FERRERA, Andres Felipe","CMSAP - C'an Pastilla","","u13M",[52,35,46,51,46,54],284,230],
+    ["ESP 3488","MITCHELL, Lucas Daniel","RCN Pto Pollença","","u11M",[41,51,44,49,50,47],282,231],
+    ["ESP 1203","VILLAR PEREZ, Jaume","CV Puerto d'Andratx","","u11M",[45,54,50,50,43,45],287,233],
+    ["ESP 2973","PONS PONS, María Del Mar","CN s'Arenal","#CNAPOWER","u13W",[46,44,48,54,51,48],291,237],
+    ["ESP 360","ROMERO MINAYA, Alvaro","RCN Palma","TEAM RCNP","u13M",[59,50,52,48,44,50],303,244,{"0":"DNC"}],
+    ["ESP 55","TORRES SOLANO, Pablo","CV Puerto d'Andratx","","u11M",[50,49,53,45,48,53],298,245],
+    ["ESP 3356","JAUME REBOLLO, Pau","RCN Palma","TEAM RCNP","u11M",[54,45,50,53,46,52],300,246],
+    ["ESP 3489","VIVER, Esperança","RCN Pto Pollença","","u11W",[48,52,31,58,58,58],305,247,{"3":"DNC","4":"DNC","5":"DNC"}],
+    ["ESP 2361","PLANAS, Bernat","RCN Pto Pollença","","u13M",[48,40,43,58,58,58],305,247,{"3":"DNC","4":"DNC","5":"DNC"}],
+    ["ESP 581","MATAS MATAS, Miquel","RCN Palma","TEAM RCNP","u11M",[49,55,49,53,53,43],302,247],
+    ["ESP 2745","OLIVERAS VARNELL, Biel","CN Ràpita","","u11M",[53,47,47,55,49,52],303,248],
+    ["ESP 477","ANDREU, Júlia","RCN Pto Pollença","","u11W",[42,46,47,58,58,58],309,251,{"3":"DNC","4":"DNC","5":"DNC"}],
+    ["ESP 3426","WEILLER RUIZ, Carla","CN Ràpita","","u11W",[50,53,51,51,49,51],305,252],
+    ["ESP 2429","CARBONELL SOLANO, Manolo","CV Puerto d'Andratx","","u11M",[52,56,53,52,52,58],323,265,{"5":"DNC"}],
+    ["ESP 1562","LLERGO MIGUEL, Conan","CV Puerto d'Andratx","","u11M",[58.5,58.5,58.5,58.5,58.5,58.5],351,292,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"DNC","5":"DNC"}],
+    ["ESP 3194","JAMES, Johan","CN s'Arenal","#CNAPOWER","u13M",[58.5,58.5,58.5,58.5,58.5,58.5],351,292,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"DNC","5":"DNC"}]
+  ];
+  // categoría+género por número de vela (de la web de la regata o de un listado externo)
+  const CAT27 = {"ESP 3457":"u15M","ESP 586":"u15M","ESP 3668":"u15M","ESP 2337":"u13M","ESP 3719":"u15M","ESP ITA 275":"u15M","ESP 3273":"u13W","ESP 3583":"u15W","ESP 3627":"u15W","ESP 3477":"u13M","ESP 4002":"u15M","ESP 3510":"u15M","ESP 3573":"u15W","ESP 3380":"u15M","ESP 36":"u15W","ESP 3272":"u15W","ESP 3137":"u15M","ESP 3872":"u13M","ESP 2519":"u15W","ESP 3524":"u15M","ESP 3667":"u15W","ESP 3424":"u15M","ESP 1606":"u11M","ESP 356":"u13M","ESP 3536":"u15M","ESP 4007":"u15M","ESP 363":"u15M","ESP 2613":"u13W","ESP 3304":"u15W","ESP 3576":"u15W","ESP 3663":"u13M","ESP 3574":"u13W","ESP 3287":"u15M","ESP 3695":"u13W","ESP 3334":"u13W","ESP 426":"u13M","ESP 3462":"u13M","ESP 3718":"u15W","ESP 3707":"u13M","ESP 3649":"u13M","ESP 2644":"u11M","ESP 3399":"u13M","ESP 2320":"u13M","ESP 3631":"u15M","ESP 3174":"u13W","ESP 3106":"u15M","ESP 3721":"u15M","ESP 2790":"u13M","ESP 3075":"u15M","ESP 3549":"u15W","ESP 86":"u13W","ESP 3207":"u13W","ESP 2427":"u13W","ESP 2829":"u13M","ESP 3567":"u15M","ESP 2800":"u13W","ESP 2533B":"u15M","ESP 3478":"u13W","ESP 3592":"u13M","ESP 3436":"u11W","ESP 352":"u15W","ESP 2323":"u11M","ESP 3330":"u11W","ESP 2776":"u13W","ESP 3606":"u15W","ESP 264":"u11M","ESP 2788":"u13M","ESP 3148":"u13M","ESP 358":"u11M","ESP 2303":"u15M","ESP 3447":"u13W","ESP 327":"u13M","ESP 3658":"u11W","ESP 2669":"u11W","ESP 2269":"u13M","ESP 253":"u15W","ESP 2642":"u13W","ESP 2532":"u15M","ESP 3394":"u11W","ESP 2534":"u13M","ESP 3428":"u11M","ESP 2803":"u13M","ESP 2821":"u13M","ESP 444":"u13M","ESP 3030":"u11W","ESP 111":"u11M","ESP 2063":"u13M","ESP 3203":"u11M","ESP 3493":"u11M","ESP 22":"u15W","ESP 3586":"u13W","ESP 3643":"u13M","ESP ITA 9704":"u15M","ESP 297":"u16W","ESP 2917":"u13W","ESP 2533":"u15M","ESP 754":"u11M","ESP 2722":"u13M","ESP 3488":"u11M","ESP 1203":"u11M","ESP 2973":"u13W","ESP 360":"u13M","ESP 55":"u11M","ESP 3356":"u11M","ESP 3489":"u11W","ESP 2361":"u13M","ESP 581":"u11M","ESP 2745":"u11M","ESP 477":"u11W","ESP 3426":"u11W","ESP 2429":"u11M","ESP 1562":"u11M","ESP 3194":"u13M"};
+  const normCat = c => c;
+  const splitCat = g => { const m = /^(.*?)([MW])$/.exec(g || ''); return m ? [m[1], m[2]] : [g || '', '']; };
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const MAXP = DATA.length + 1;
+  const R1 = Math.round(DATA.length * 0.11), R2 = Math.round(DATA.length * 0.21);
+  const rows = DATA.map((d, i) => ({
+    i, sail: d[0], name: d[1], club: d[2], team: d[3], cat: normCat(d[4]),
+    p: d[5], total: d[6], net: d[7], codes: d[8] || {},
+    c27: splitCat(CAT27[d[0]])[0],
+    g27: splitCat(CAT27[d[0]])[1],
+    mean: d[5].reduce((a, b) => a + b, 0) / d[5].length,
+    sd: Math.sqrt(d[5].reduce((a, b) => a + Math.pow(b - d[5].reduce((s, t) => s + t, 0) / d[5].length, 2), 0) / d[5].length),
+    hay: norm([d[1], d[2], d[3], d[0], 'esp ' + d[0], normCat(d[4])].join(' '))
+  }));
+
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  function cmp(a, b) {
+    if (a.net !== b.net) return a.net - b.net;
+    for (let k = 0; k < a.kept.length; k++) {
+      if (a.kept[k] !== b.kept[k]) return a.kept[k] - b.kept[k];
+    }
+    if (a.last !== b.last) return a.last - b.last;
+    return a.r.i - b.r.i;
+  }
+  function same(a, b) {
+    return a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
+  }
+  // suma y descarta los D peores resultados de sc
+  function tally(sc, D) {
+    const order = sc.map((_, i) => i).sort((a, b) => sc[b] - sc[a] || a - b);
+    const disc = new Set(order.slice(0, D));
+    let net = 0, total = 0;
+    const kept = [];
+    sc.forEach((v, i) => {
+      total += v;
+      if (!disc.has(i)) { net += v; kept.push(v); }
+    });
+    kept.sort((a, b) => a - b);
+    return { disc, net: r6(net), total: r6(total), kept: kept.map(r6) };
+  }
+  // nd: descartes sobre las pruebas reales. k: pruebas proyectadas (cada una vale la media del regatista
+  // con nd descartes). D: descartes aplicados al conjunto de pruebas reales y proyectadas.
+  // ref: puestos de referencia por r.i (si no, se compara con el orden oficial).
+  function compute(nd, k, D, ref) {
+    k = k || 0;
+    if (D == null) D = nd;
+    const res = rows.map(r => {
+      const b = tally(r.p, nd);
+      const base = b.net / (NR - nd);
+      const sc = k ? r.p.concat(Array(k).fill(base)) : r.p;
+      const t = k ? tally(sc, D) : b;
+      return { r, sc, disc: t.disc, net: t.net, total: t.total, kept: t.kept, last: sc[sc.length - 1],
+        base, avg: t.net / (sc.length - (k ? D : nd)) };
+    });
+    res.sort(cmp);
+    res.forEach((x, i) => {
+      x.pos = (i > 0 && same(res[i - 1], x)) ? res[i - 1].pos : i + 1;
+      x.delta = (ref ? ref[x.r.i] : x.r.i + 1) - x.pos;
+    });
+    return res;
+  }
+  // plazas de clasificación por categoría y género 2027
+  const QUOTA = CFG.QUOTA || {};
+  function qualify(res) {
+    const cnt = {};
+    res.forEach(x => {
+      const g = x.r.c27 + x.r.g27;
+      x.grp = g; x.gr = 0; x.q = false;
+      if (QUOTA[g]) { cnt[g] = (cnt[g] || 0) + 1; x.gr = cnt[g]; x.q = cnt[g] <= QUOTA[g]; }
+    });
+    return res;
+  }
+  const CLUB_GROUPS = CFG.GROUPS, MERGE = CFG.MERGE || [];
+  // regatistas y clasificados por club y grupo de categoría 2027 (res ya pasó por qualify)
+  function clubStats(res) {
+    const m = new Map();
+    res.forEach(x => {
+      if (!m.has(x.r.club)) m.set(x.r.club, { club: x.r.club, n: 0, q: 0, g: {} });
+      const c = m.get(x.r.club);
+      const key = MERGE.indexOf(x.r.c27) >= 0 ? x.r.c27 : x.grp;
+      const e = c.g[key] || (c.g[key] = { n: 0, q: 0 });
+      c.n++; e.n++;
+      if (x.q) { c.q++; e.q++; }
+    });
+    return Array.from(m.values());
+  }
+  // </logic>
+
+  const NOQ = !Object.keys(QUOTA).length;
+  const state = { cs: NOQ ? 'n' : 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: 'all', club: 'all', c27: 'all', g27: 'all' };
+  const $ = id => document.getElementById(id);
+  const fmt = v => v.toFixed(1).replace('.', ',');
+  const num = v => Number.isInteger(v) ? String(v) : fmt(v);
+  const fmtc = v => v < 10 ? fmt(v) : String(Math.round(v));
+  let refLabel = 'la clasificación oficial';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nameHtml = n => {
+    const i = n.indexOf(', ');
+    return i < 0 ? '<span class="sn">' + esc(n) + '</span>'
+      : '<span class="sn">' + esc(n.slice(0, i)) + '</span>, ' + esc(n.slice(i + 2));
+  };
+  const plural = (n, a, b) => n === 1 ? a : b;
+
+  // filter controls
+  const catOpts = [['all', 'Categorías']].concat(CFG.CATS.map(c => [c, c]));
+  $('cat').innerHTML = catOpts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  $('c27').innerHTML = [['all', CFG.CATLABEL]].concat(CFG.BASES.map(b => [b, b + CFG.INLBL]))
+    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  $('g27').innerHTML = [['all', 'Género' + CFG.YLBL], ['M', 'Chicos (M)'], ['W', 'Chicas (W)']]
+    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  if (!CFG.HAS_GENDER) $('g27').hidden = true;
+  if (!CFG.FILTER_BASE) $('c27').hidden = true;
+  document.documentElement.style.setProperty('--ng', CLUB_GROUPS.length);
+  if (NOQ) { $('cseg').hidden = true; $('app').classList.add('noq'); }
+  const clubs = Array.from(new Set(rows.map(r => r.club))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('club').innerHTML = '<option value="all">Clubes</option>' +
+    clubs.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+
+  const catMatch = c => {
+    const f = state.cat;
+    if (f === 'all') return true;
+    if (f === 'none') return c === '';
+    return /[MW]$/.test(f) ? c === f : c.indexOf(f) === 0;
+  };
+
+  function spark(x) {
+    const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
+    const px = i => pad + i * (W - 2 * pad) / (n - 1);
+    const py = v => pad + (Math.min(v, MAXP) - 1) / (MAXP - 1) * (H - 2 * pad);
+    const pts = p.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ');
+    const my = py(x.r.mean).toFixed(1);
+    const dots = p.map((v, i) => '<circle class="pt' + (x.disc.has(i) ? ' d' : '') + '" cx="' + px(i).toFixed(1) + '" cy="' + py(v).toFixed(1) + '" r="2.3"/>').join('');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Puestos por prueba, de P1 a P' + n + '">' +
+      '<line class="mean" x1="' + pad + '" x2="' + (W - pad) + '" y1="' + my + '" y2="' + my + '"/>' +
+      '<polyline class="ln" points="' + pts + '"/>' + dots + '</svg>';
+  }
+  function regLabel(r) {
+    const k = r.sd < R1 ? ['e', 'Estable'] : r.sd < R2 ? ['v', 'Variable'] : ['i', 'Irregular'];
+    return '<span class="rl ' + k[0] + '" title="Desviación de ' + r.sd.toFixed(1) + ' puestos entre pruebas">' + k[1] + ' <small>±' + Math.round(r.sd) + '</small></span>';
+  }
+
+  // categoría 2027 activa en los filtros, con el mismo nombre que los grupos del top de clubes (p. ej. Sub16M, Sub11)
+  const catKey = () => state.c27 === 'all' ? '' : state.c27 + (state.g27 === 'all' ? '' : state.g27);
+  function setCat(g) {
+    const p = MERGE.indexOf(g) >= 0 ? [g, ''] : splitCat(g);
+    state.c27 = p[0];
+    state.g27 = p[1] || 'all';
+  }
+  function clubRow(c, rank, maxN, on) {
+    const cells = CLUB_GROUPS.map(g => {
+      const e = c.g[g];
+      if (!e) return '<span class="cc" data-l="' + g + '">–</span>';
+      const on = state.club === c.club && catKey() === g;
+      if (MERGE.indexOf(g) >= 0 || NOQ) return '<span class="cc' + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + (NOQ ? '' : ', sin plazas') + '"><b>' + e.n + '</b></span>';
+      return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'clasificado', 'clasificados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
+    }).join('');
+    const w = Math.round(c.n / maxN * 100), wq = c.n ? Math.round(c.q / c.n * 100) : 0;
+    return '<button type="button" class="cl' + (c.club === HOME ? ' cg' : '') + (on ? ' on' : '') + '" data-club="' + esc(c.club) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="Filtrar la tabla por este club">' +
+      '<span class="rk">' + rank + '</span>' +
+      '<span class="cn"><span class="cnm">' + esc(c.club) + '</span><span class="cb"><i style="width:' + w + '%"><u style="width:' + wq + '%"></u></i></span></span>' +
+      '<span class="cells">' + cells + '</span>' +
+      '<span class="cs"><span class="ct"><small class="lb">Clasif.</small>' + c.q + '</span><span class="creg"><small class="lb">Reg.</small>' + c.n + '</span></span></button>';
+  }
+
+  function cellHtml(x, k) {
+    if (k >= NR) {
+      const pv = x.sc[k], pd = x.disc.has(k);
+      return '<span class="c pj' + (pd ? ' d' : '') + '" data-r="P' + (k + 1) + '" title="P' + (k + 1) + ' proyectada: ' + fmt(pv) + ' puntos (media)' + (pd ? ', descartada' : '') + '">' +
+        (pd ? '(' + fmtc(pv) + ')' : fmtc(pv)) + '</span>';
+    }
+    const v = x.r.p[k], d = x.disc.has(k), code = x.r.codes[k];
+    const h = 5 + Math.round(35 * (MAXP - Math.min(v, MAXP)) / (MAXP - 1));
+    const t = 'P' + (k + 1) + ': ' + v + ' puntos' + (d ? ', descartada' : '') + (code ? ', ' + code : '');
+    return '<span class="c' + (d ? ' d' : '') + '" data-r="P' + (k + 1) + '" style="--h:' + h + '%" title="' + t + '">' +
+      (d ? '(' + v + ')' : v) + (code ? '<i class="cd">' + code + '</i>' : '') + '</span>';
+  }
+
+  function rowHtml(x, showF) {
+    const r = x.r;
+    let mv = '';
+    if (x.delta > 0) mv = '<span class="mv up" title="Sube ' + x.delta + ' ' + plural(x.delta, 'puesto', 'puestos') + ' respecto a ' + refLabel + '">▲' + x.delta + '</span>';
+    else if (x.delta < 0) mv = '<span class="mv down" title="Baja ' + (-x.delta) + ' ' + plural(-x.delta, 'puesto', 'puestos') + ' respecto a ' + refLabel + '">▼' + (-x.delta) + '</span>';
+    const cells = x.sc.map((_, k) => cellHtml(x, k)).join('');
+    return '<article class="row' + (x.pos <= 3 ? ' top' : '') + (r.club === HOME ? ' cg' : '') + '">' +
+      '<div class="pos"><b>' + x.pos + '</b>' + mv + (showF ? '<span class="fp" title="Puesto dentro del filtro">#' + x.fpos + '</span>' : '') + '</div>' +
+      '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Clasificado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Clasificado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
+      '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span><span>' + (r.cat || 'Sin categoría') + '</span>' +
+      (CFG.SHOW_ROW_CAT && r.c27 ? '<span class="c27" title="' + CFG.ROWTITLE + '">' + CFG.ROWLBL + r.c27 + r.g27 + '</span>' : '') +
+      (x.q ? '<span class="qc">' + x.gr + 'º ' + x.grp + '</span>' : '') +
+      '</div></div>' +
+      '<div class="races">' + cells + '</div>' +
+      '<div class="reg">' + spark(x) + regLabel(r) + '</div>' +
+      '<div class="sc"><div class="tot"><span class="lbl">Total</span>' + num(x.total) + '</div><div class="net">' + num(x.net) + '</div><div class="avg" title="Puesto medio de las pruebas que cuentan"><span class="lbl">Media</span>' + fmt(x.avg) + '</div></div>' +
+      '</article>';
+  }
+
+  let visible = [], curFiltered = false;
+
+  function render() {
+    const nd = state.nd, k = state.k, N = NR + k;
+    const D = k ? Math.min(state.pd == null ? nd : state.pd, N - 1) : nd;
+    const cur = compute(nd);
+    let ref = null;
+    if (k) { ref = []; cur.forEach(x => { ref[x.r.i] = x.pos; }); }
+    const res = qualify(k ? compute(nd, k, D, ref) : cur);
+    const qn = res.filter(x => x.q).length;
+    if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' clasifican con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
+    refLabel = k ? 'la clasificación actual' : 'la clasificación oficial';
+
+    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + ' pruebas';
+
+    // projection controls
+    $('pseg').querySelectorAll('button').forEach(b => {
+      const on = +b.dataset.k === k;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $('pdwrap').hidden = !k;
+    if (k) {
+      $('pd').innerHTML = Array.from({ length: N }, (_, i) => '<option value="' + i + '"' + (i === D ? ' selected' : '') + '>' + i + ' ' + plural(i, 'descarte', 'descartes') + '</option>').join('');
+    }
+    $('phint').textContent = k
+      ? 'Cada regata proyectada (P' + (NR + 1) + (k > 1 ? ' a P' + N : '') + ') vale la Media del regatista. Con los mismos descartes que ahora el orden no cambia; sube los descartes de la proyección para ver el efecto.'
+      : 'Opcional: añade hasta 3 regatas ficticias en las que cada regatista repite su media.';
+    $('app').classList.toggle('wide', k > 0);
+    $('sheet').classList.toggle('projecting', k > 0);
+    $('sheet').style.setProperty('--nc', N);
+    $('rc').innerHTML = Array.from({ length: N }, (_, i) => '<span>P' + (i + 1) + '</span>').join('');
+
+    // status
+    if (k) {
+      const ch = res.filter(x => x.delta !== 0).length;
+      $('status').innerHTML = '<span>Proyección: +' + k + ' ' + plural(k, 'regata', 'regatas') + ' con la media de cada regatista y ' + D + ' ' + plural(D, 'descarte', 'descartes') + ' sobre ' + N + ' pruebas. ' +
+        ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la clasificación actual.</span>' +
+        '<button type="button" class="link" data-noproj="1">Quitar proyección</button>';
+    } else if (nd === OFFICIAL) {
+      const ok = res.filter(x => x.net === x.r.net && x.pos === x.r.i + 1).length;
+      $('status').innerHTML = ok === res.length
+        ? '<span class="ok">✓ Coincide con la clasificación oficial: ' + ok + ' de ' + res.length + ' puestos y puntuaciones netas.</span>'
+        : '<span class="warn">' + (res.length - ok) + ' de ' + res.length + ' filas no coinciden con la clasificación oficial.</span>';
+    } else {
+      const ch = res.filter(x => x.delta !== 0).length;
+      $('status').innerHTML = '<span>' + ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la oficial (' +
+        OFFICIAL + ' ' + plural(OFFICIAL, 'descarte', 'descartes') + ').</span>' +
+        '<button type="button" class="link" data-reset="1">Volver a la oficial</button>';
+    }
+
+    // top de clubes
+    const stats = clubStats(res);
+    const maxN = Math.max.apply(null, stats.map(c => c.n));
+    stats.sort((a, b) => state.cs === 'n'
+      ? b.n - a.n || b.q - a.q || a.club.localeCompare(b.club, 'es')
+      : b.q - a.q || b.n - a.n || a.club.localeCompare(b.club, 'es'));
+    const TOP = 5;
+    const shown = (state.cAll ? stats : stats.slice(0, TOP)).map((c, i) => [c, i + 1]);
+    if (!state.cAll) {
+      const hi = stats.findIndex(c => c.club === HOME);
+      if (hi >= TOP) shown.push([stats[hi], hi + 1]);
+    }
+    $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, state.club === p[0].club)).join('');
+    $('cmore').hidden = stats.length <= TOP;
+    $('cmore').textContent = state.cAll ? 'Ver solo el top ' + TOP : 'Ver los ' + stats.length + ' clubes';
+    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' clasificados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
+    $('clhead').querySelectorAll('.chb').forEach(b => b.classList.toggle('on', b.dataset.g === catKey()));
+    $('cseg').querySelectorAll('button').forEach(b => {
+      const on = b.dataset.s === state.cs;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+
+    // filters
+    const q = norm(state.q.trim());
+    const filterOn = state.cat !== 'all' || state.club !== 'all' || state.c27 !== 'all' || state.g27 !== 'all' || state.onlyQ || q !== '';
+    curFiltered = filterOn;
+    const sub = res.filter(x => catMatch(x.r.cat) && (state.club === 'all' || x.r.club === state.club) &&
+      (state.c27 === 'all' || (state.c27 === 'none' ? x.r.c27 === '' : x.r.c27 === state.c27)) &&
+      (state.g27 === 'all' || (state.g27 === 'none' ? x.r.g27 === '' : x.r.g27 === state.g27)) &&
+      (!state.onlyQ || x.q));
+    visible = q ? sub.filter(x => q.split(/\s+/).every(w => x.r.hay.indexOf(w) >= 0)) : sub;
+    visible.forEach((x, k) => { x.fpos = k + 1; });
+
+    $('count').textContent = visible.length + ' de ' + res.length + ' regatistas' + (filterOn ? ' · #n es el puesto dentro del filtro' : '');
+    $('clear').hidden = !filterOn;
+    $('rows').innerHTML = visible.length
+      ? visible.map(x => rowHtml(x, filterOn)).join('')
+      : '<div class="empty">Ningún regatista coincide con la búsqueda.</div>';
+  }
+
+  function setNd(n) {
+    state.nd = n;
+    state.pd = null;
+    $('seg').querySelectorAll('button').forEach(b => {
+      const on = +b.dataset.n === n;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    render();
+  }
+
+  $('seg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) setNd(+b.dataset.n);
+  });
+  $('seg').addEventListener('keydown', e => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    if (keys.indexOf(e.key) < 0) return;
+    e.preventDefault();
+    const d = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+    setNd(Math.min(NR - 1, Math.max(0, state.nd + d)));
+    const on = $('seg').querySelector('[aria-checked="true"]');
+    if (on) on.focus();
+  });
+  $('status').addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) setNd(OFFICIAL);
+    if (e.target.closest('[data-noproj]')) setK(0);
+  });
+  function setK(k) {
+    state.k = k;
+    if (state.pd != null) state.pd = Math.min(state.pd, NR + k - 1);
+    render();
+  }
+  $('pseg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) setK(+b.dataset.k);
+  });
+  $('pd').addEventListener('change', e => { state.pd = +e.target.value; render(); });
+  $('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+  $('cat').addEventListener('change', e => { state.cat = e.target.value; render(); });
+  $('club').addEventListener('change', e => { state.club = e.target.value; render(); });
+  $('c27').addEventListener('change', e => { state.c27 = e.target.value; render(); });
+  $('g27').addEventListener('change', e => { state.g27 = e.target.value; render(); });
+  $('cseg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { state.cs = b.dataset.s; render(); }
+  });
+  $('cmore').addEventListener('click', () => { state.cAll = !state.cAll; render(); });
+  function syncSelects() { $('club').value = state.club; $('c27').value = state.c27; $('g27').value = state.g27; }
+  $('clhead').addEventListener('click', e => {
+    const b = e.target.closest('.chb');
+    if (!b) return;
+    if (catKey() === b.dataset.g) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(b.dataset.g);
+    syncSelects();
+    render();
+  });
+  $('clist').addEventListener('click', e => {
+    const b = e.target.closest('.cl');
+    if (!b) return;
+    const cell = e.target.closest('.cc[data-g]');
+    if (cell) {
+      const same = state.club === b.dataset.club && catKey() === cell.dataset.g;
+      state.club = b.dataset.club;
+      if (same) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(cell.dataset.g);
+      syncSelects();
+      render();
+      return;
+    }
+    state.club = state.club === b.dataset.club ? 'all' : b.dataset.club;
+    $('club').value = state.club;
+    render();
+  });
+  $('onlyq').addEventListener('change', e => { state.onlyQ = e.target.checked; render(); });
+  $('clear').addEventListener('click', () => {
+    state.onlyQ = false; $('onlyq').checked = false;
+    state.q = ''; state.cat = 'all'; state.club = 'all'; state.c27 = 'all'; state.g27 = 'all';
+    $('q').value = ''; $('cat').value = 'all'; $('club').value = 'all'; $('c27').value = 'all'; $('g27').value = 'all';
+    render();
+  });
+
+  // copy the visible ranking as tab-separated text (plain numbers, so Sheets reads them as numbers)
+  function tsv() {
+    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat ' + CFG.YEAR, 'Género ' + CFG.YEAR].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Clasificado']));
+    const n2 = v => Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',');
+    const lines = visible.map(x => (curFiltered ? [x.fpos] : []).concat([
+      x.pos, x.r.sail, x.r.name, x.r.club, x.r.cat, x.r.c27, x.r.g27,
+      x.sc.map(n2), n2(x.total), n2(x.net), x.avg.toFixed(2).replace('.', ','),
+      Array.from(x.disc).sort((a, b) => a - b).map(k => 'P' + (k + 1)).join(' '), x.q ? 'Sí' : ''
+    ]).join('\t'));
+    return [head.join('\t')].concat(lines).join('\n');
+  }
+  $('copy').addEventListener('click', () => {
+    const text = tsv();
+    const btn = $('copy');
+    const done = () => {
+      $('copyfb').hidden = true;
+      btn.textContent = 'Tabla copiada';
+      setTimeout(() => { btn.textContent = 'Copiar tabla'; }, 2000);
+    };
+    const fallback = () => {
+      const box = $('copybox');
+      $('copyfb').hidden = false;
+      box.value = text;
+      box.focus();
+      box.select();
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (err) {
+      fallback();
+    }
+  });
+
+  setNd(OFFICIAL);
+})();
+</script>
+
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}</script>
+</body></html>
