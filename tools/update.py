@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Lee el inventario de regatas de la hoja de Google, descarga los resultados de
+cada URL (web de la Federación Balear de Vela / Sailti) y genera:
+
+  r/<regata>.html    una página de descartes por regata y flota (plantilla tools/assets)
+  index.html         la lista para elegir regata
+  data/regatas.json  el estado de la última lectura
+
+Hoja: columna A = nombre de la regata; B, C y D = hasta 3 URLs de resultados.
+Si hay varias URLs se suman todas las pruebas en un único ranking.
+
+Uso: python3 tools/update.py            (lee la hoja y las webs)
+     python3 tools/update.py --offline  (solo regenera las páginas desde data/cache)
+"""
+import csv, datetime, html, io, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.request
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CFG = json.load(open(os.path.join(ROOT, 'config.json'), encoding='utf8'))
+BUILD = os.path.join(ROOT, 'tools', 'scripts', 'build.py')
+UA = 'Mozilla/5.0 (compatible; regatas-descartes/1.0; +https://github.com/miguelverges-ai/regatas)'
+BASE = 'https://www.federacionbalearvela.org'
+PENAL = {'DNC', 'DNS', 'DNF', 'RET', 'UFD', 'BFD', 'DSQ', 'OCS', 'DNE', 'DGM', 'NSC', 'RAF', 'TLE'}
+NOW = datetime.datetime.now(ZoneInfo('Europe/Madrid'))
+OFFLINE = '--offline' in sys.argv
+CACHE = os.path.join(ROOT, 'data', 'cache')
+
+
+# ---------- descarga ----------
+def get(url, tries=3):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'es'})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read().decode('utf-8', 'replace')
+        except Exception as e:  # noqa
+            last = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError('No se pudo leer %s (%s)' % (url, last))
+
+
+def read_sheet():
+    url = 'https://docs.google.com/spreadsheets/d/%s/export?format=csv&gid=0' % CFG['sheet_id']
+    txt = get(url)
+    if txt.lstrip().startswith('<'):
+        raise RuntimeError('La hoja no es pública: en Google Sheets, Compartir > "Cualquier persona con el enlace" > Lector.')
+    out = []
+    for i, row in enumerate(csv.reader(io.StringIO(txt))):
+        if i == 0 or not row or not row[0].strip():
+            continue
+        urls = [u.strip() for u in row[1:4] if u.strip().startswith('http')]
+        if urls:
+            out.append({'name': re.sub(r'\s+', ' ', row[0]).strip(), 'urls': urls})
+    return out
+
+
+# ---------- lectura de una web de resultados ----------
+def text(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
+
+
+def fleet_label(code):
+    return ' '.join(w.upper() if len(w) == 1 else w.capitalize() for w in code.split('-'))
+
+
+def read_event(url):
+    page = get(url)
+    title = text((re.search(r'<h1[^>]*>([\s\S]*?)</h1>', page) or [None, ''])[1])
+    title = re.sub(r'^Events?\s+', '', title)
+    plain = html.unescape(re.sub(r'<[^>]+>', ' ', page))
+    upd = re.search(r'[ÚU]ltima actualizaci[oó]n:?\s*([\d/]+\s+[\d:]+)', plain, re.I)
+    classes = {m.group(1): m.group(3) for m in re.finditer(r'id="mnResults(\d+)_(\d+)"[^>]*>\s*<div class="ico-sailclass ([\w-]+)', page)}
+    pairs = re.findall(r"#mnResults(\d+)_\d+'\)\.click\(function \(\) \{[\s\S]*?url: '([^']*resultsajax[^']*)'", page)
+    if not pairs:  # sin pestañas: una sola flota
+        pairs = [('', u) for u in dict.fromkeys(re.findall(r"url: '([^']*resultsajax[^']*)'", page))]
+    if not pairs:
+        raise RuntimeError('No encuentro la tabla de resultados en %s' % url)
+    fleets = []
+    for cid, ajax in pairs:
+        part = get(BASE + ajax)
+        f = parse_table(part)
+        if not f['rows']:
+            continue
+        f['label'] = fleet_label(classes.get(cid, 'general'))
+        pdf = re.search(r'https://scoring\.sailti\.com[^"\']+', part)
+        f['pdf'] = pdf.group(0) if pdf else ''
+        fleets.append(f)
+    return {'url': url, 'title': title, 'updated': upd.group(1) if upd else '', 'fleets': fleets}
+
+
+def surname_first(n):
+    t = n.split()
+    for i in range(len(t)):
+        rest = t[i:]
+        if all(re.sub(r'[^\w]', '', w).isupper() for w in rest) and i > 0:
+            return ' '.join(rest) + ', ' + ' '.join(t[:i])
+    return n
+
+
+def parse_table(part):
+    trs = re.findall(r'<tr\b[^>]*>([\s\S]*?)</tr>', part)
+    head, rows = None, []
+    for tr in trs:
+        if head is None and '<th' in tr:
+            head = [text(h).upper() for h in re.findall(r'<th\b[^>]*>([\s\S]*?)</th>', tr)]
+            continue
+        if 'class="position"' not in tr or head is None:
+            continue
+        tds = re.findall(r'<td\b[^>]*>([\s\S]*?)</td>', tr)
+        col = lambda name: next((i for i, h in enumerate(head) if h.startswith(name)), None)
+        i_sail, i_team, i_crew, i_club, i_cat = col('VELA'), col('SPONSOR'), col('TRIPULANTES'), col('CLUB'), col('CAT')
+        i_net, i_tot = col('NET'), col('TOTAL')
+        first = max(i for i in (i_net, i_tot) if i is not None) + 1
+        races, codes, struck = [], {}, []
+        for k, td in enumerate(tds[first:len(head)]):
+            vis = text(re.sub(r'<span[^>]*display:\s*none[^>]*>[\s\S]*?</span>', '', td))
+            tok = vis.split()[-1] if vis else ''
+            struck.append('line-through' in td)
+            if re.fullmatch(r'\d+(\.\d+)?', tok):
+                races.append(float(tok) if '.' in tok else int(tok))
+            else:
+                races.append(None)
+                codes[str(k)] = tok or 'DNC'
+        num = lambda i: (lambda v: float(v) if '.' in v else int(v))(text(tds[i]).split()[0]) if i is not None and text(tds[i]) else None
+        rows.append({
+            'sail': text(tds[i_sail]) if i_sail is not None else '',
+            'team': text(tds[i_team]) if i_team is not None else '',
+            'name': surname_first(text(tds[i_crew])) if i_crew is not None else '',
+            'club': text(tds[i_club]) if i_club is not None else '',
+            'cat': text(tds[i_cat]).replace(' ', '') if i_cat is not None else '',
+            'races': races, 'codes': codes, 'struck': struck,
+            'net': num(i_net), 'total': num(i_tot),
+        })
+    n = len(rows)
+    for r in rows:
+        fill_codes(r, n)
+    return {'rows': rows, 'race_names': head[len(head) - len(rows[0]['races']):] if rows else []}
+
+
+def fill_codes(r, n):
+    unk = [i for i, v in enumerate(r['races']) if v is None]
+    if not unk:
+        return
+    known = sum(v for v in r['races'] if v is not None)
+    rest = (r['total'] if r['total'] is not None else known + (n + 1) * len(unk)) - known
+    pen = [i for i in unk if r['codes'].get(str(i)) in PENAL]
+    oth = [i for i in unk if i not in pen]
+    if len(unk) == 1:
+        r['races'][unk[0]] = rest
+    elif not oth or not pen:
+        for i in unk:
+            r['races'][i] = rest / len(unk)
+    else:
+        for i in pen:
+            r['races'][i] = n + 1
+        left = rest - (n + 1) * len(pen)
+        for i in oth:
+            r['races'][i] = left / len(oth)
+    r['races'] = [int(v) if float(v).is_integer() else round(v, 2) for v in r['races']]
+
+
+# ---------- combinación y clasificación ----------
+def worst(races, d):
+    return set(sorted(range(len(races)), key=lambda i: (-races[i], i))[:d])
+
+
+def rank_key(races, d):
+    drop = worst(races, d)
+    kept = sorted(v for i, v in enumerate(races) if i not in drop)
+    return (sum(kept), kept, races[-1])
+
+
+def sail_key(s):
+    return re.sub(r'\s+', '', s).upper()
+
+
+def combine(events, label):
+    """Suma las pruebas de varias regatas (misma flota). Quien falta en una regata
+    recibe DNC = inscritos de esa regata + 1 en cada prueba."""
+    parts = []
+    for ev in events:
+        f = next((x for x in ev['fleets'] if x['label'] == label), None)
+        if f:
+            parts.append((ev, f))
+    people, order = {}, []
+    for ev, f in parts:
+        for r in f['rows']:
+            k = sail_key(r['sail']) or r['name'].upper()
+            if k not in people:
+                people[k] = {}
+                order.append(k)
+            people[k][id(f)] = r
+    disc = sum(official_discards(f) for _, f in parts)
+    rows = []
+    for k in order:
+        races, codes, last = [], {}, None
+        for ev, f in parts:
+            nr = len(f['rows'][0]['races'])
+            r = people[k].get(id(f))
+            if r:
+                for j, c in r['codes'].items():
+                    codes[str(len(races) + int(j))] = c
+                races += r['races']
+                last = r
+            else:
+                for j in range(nr):
+                    codes[str(len(races) + j)] = 'DNC'
+                races += [len(f['rows']) + 1] * nr
+        rows.append({**last, 'races': races, 'codes': codes, 'total': sum(races)})
+    for r in rows:
+        r['net'] = rank_key(r['races'], disc)[0]
+        r['net'] = int(r['net']) if float(r['net']).is_integer() else round(r['net'], 2)
+        r['total'] = int(r['total']) if float(r['total']).is_integer() else round(r['total'], 2)
+    rows.sort(key=lambda r: rank_key(r['races'], disc))
+    names = []
+    for i, (ev, f) in enumerate(parts):
+        names += ['R%d·%s' % (i + 1, x) for x in f['race_names']]
+    return {'rows': rows, 'race_names': names, 'label': label, 'discards': disc, 'parts': parts}
+
+
+def official_discards(f):
+    counts = [sum(r['struck']) for r in f['rows']]
+    return max(set(counts), key=counts.count) if counts else 0
+
+
+def check(rows, d):
+    bad = 0
+    for r in rows:
+        tot = sum(r['races'])
+        net = tot - sum(sorted(r['races'], reverse=True)[:d])
+        if abs(tot - (r['total'] or 0)) > 0.01 or abs(net - (r['net'] or 0)) > 0.01:
+            bad += 1
+    keys = [rank_key(r['races'], d) for r in rows]
+    out = sum(1 for i in range(len(keys) - 1) if keys[i] > keys[i + 1])
+    return bad, out
+
+
+# ---------- páginas ----------
+def slug(s):
+    s = unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()
+    return re.sub(r'[^a-z0-9]+', '-', s).strip('-')[:70]
+
+
+def build_page(reg, fleet, events, combined, many_fleets):
+    ex = CFG.get('extras', {}).get(reg['name'], {})
+    rows, d = fleet['rows'], fleet['discards']
+    nr = len(rows[0]['races'])
+    def num(v):
+        return int(v) if float(v).is_integer() else v
+    cfg_rows = []
+    for r in rows:
+        row = [r['sail'], r['name'], r['club'], r['team'], r['cat'], [num(v) for v in r['races']], num(r['total']), num(r['net'])]
+        if r['codes']:
+            row.append(r['codes'])
+        cfg_rows.append(row)
+    titles = ' + '.join(ev['title'] for ev in events)
+    upd = ', '.join(ev['updated'] for ev in events if ev['updated'])
+    links = [{'title': ev['title'], 'url': ev['url'], 'sub': 'Resultados oficiales'} for ev in events]
+    cfg = {
+        'title': reg['name'] + (' · ' + fleet['label'] if many_fleets else ''),
+        'eyebrow': 'Federación Balear de Vela' + (' · actualizado ' + upd if upd else ''),
+        'h1': reg['name'],
+        'subtitle': fleet['label'] + (' · ranking de %d regatas' % len(events) if combined else ''),
+        'home_club': CFG.get('home_club'),
+        'official_discards': d,
+        'n_races': nr,
+        'rows': cfg_rows,
+        'cat_source': 'own', 'quota': {}, 'merge_groups': [],
+        'links': links,
+        'source_line': 'Datos: %s. %s%d pruebas, %d %s. Leído el %s.' % (
+            titles, ('Actualización de la web: %s. ' % upd) if upd else '', nr, d,
+            'descarte' if d == 1 else 'descartes', NOW.strftime('%d/%m/%Y %H:%M')),
+    }
+    if ex and not many_fleets or (ex and fleet['label'] == 'Optimist'):
+        for k in ('cat_source', 'cat_year_label', 'cat_note', 'quota', 'merge_groups', 'group_order'):
+            if k in ex:
+                cfg[k] = ex[k]
+        if 'cat_map' in ex:
+            by_num = {re.sub(r'\D', '', k): v for k, v in ex['cat_map'].items()}
+            cfg['cat_map'] = {r[0]: by_num.get(re.sub(r'\D', '', r[0]), '') for r in cfg_rows}
+        cfg['links'] = links + ex.get('links', [])
+    with tempfile.TemporaryDirectory() as tmp:
+        cj, out = os.path.join(tmp, 'c.json'), os.path.join(tmp, 'o.html')
+        json.dump(cfg, open(cj, 'w', encoding='utf8'), ensure_ascii=False)
+        subprocess.run([sys.executable, BUILD, cj, out], check=True, capture_output=True)
+        page = open(out, encoding='utf8').read()
+    if combined:
+        for a, b in [('✓ Coincide con la clasificación oficial: ', '✓ Ranking combinado de %d regatas con %d descartes: ' % (len(events), d)),
+                     (' filas no coinciden con la clasificación oficial', ' filas no coinciden con el ranking combinado'),
+                     ('frente a la oficial (', 'frente al ranking combinado ('), ('Volver a la oficial', 'Volver al combinado'),
+                     ("'la clasificación oficial'", "'el ranking combinado'")]:
+            page = page.replace(a, b)
+        note = ('<li>Ranking combinado: se suman todas las pruebas de %s, en el orden de la hoja. Quien no corrió una de las regatas recibe '
+                'DNC (inscritos de esa regata + 1) en cada prueba que faltó. Los descartes por defecto son la suma de los de cada regata (%d).</li>' % (titles, d))
+        page = page.replace('<ul class="notes">', '<ul class="notes">\n    ' + note, 1)
+    head = ('<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0F58BF">'
+            '<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">')
+    page = page.replace('<title>', head + '<title>', 1)
+    page = page.replace('<header>', '<header>\n    <a class="back" href="../">← Todas las regatas</a>', 1)
+    page = page.replace('</style>', '.back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}\n</style>', 1)
+    page = page.replace('</body></html>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}</script>\n</body></html>")
+    return page
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, 'r'), exist_ok=True)
+    os.makedirs(CACHE, exist_ok=True)
+    state_path = os.path.join(ROOT, 'data', 'regatas.json')
+    prev = {}
+    if os.path.exists(state_path):
+        prev = {x['name']: x for x in json.load(open(state_path, encoding='utf8')).get('regatas', [])}
+    if OFFLINE:
+        sheet = [{'name': x['name'], 'urls': x['urls']} for x in prev.values()]
+    else:
+        sheet = read_sheet()
+    out, used = [], set()
+    for reg in sheet:
+        entry = {'name': reg['name'], 'urls': reg['urls'], 'pages': [], 'error': ''}
+        cache = os.path.join(CACHE, slug(reg['name']) + '.json')
+        try:
+            if OFFLINE:
+                events = json.load(open(cache, encoding='utf8'))
+            else:
+                events = [read_event(u) for u in reg['urls']]
+                json.dump(events, open(cache, 'w', encoding='utf8'), ensure_ascii=False)
+            labels = list(dict.fromkeys(f['label'] for ev in events for f in ev['fleets']))
+            if not labels:
+                raise RuntimeError('Las webs no tienen resultados todavía')
+            combined = len(events) > 1
+            for label in labels:
+                if combined:
+                    fl = combine(events, label)
+                    evs = [ev for ev, _ in fl['parts']]
+                else:
+                    f = next(x for x in events[0]['fleets'] if x['label'] == label)
+                    fl = {**f, 'discards': official_discards(f)}
+                    evs = events
+                bad, unordered = check(fl['rows'], fl['discards'])
+                base = slug(reg['name']) + ('-' + slug(label) if len(labels) > 1 else '')
+                s, i = base, 2
+                while s in used:
+                    s, i = '%s-%d' % (base, i), i + 1
+                used.add(s)
+                page = build_page(reg, fl, evs, combined and len(evs) > 1, len(labels) > 1)
+                open(os.path.join(ROOT, 'r', s + '.html'), 'w', encoding='utf8').write(page)
+                entry['pages'].append({
+                    'file': 'r/%s.html' % s, 'fleet': label, 'sailors': len(fl['rows']),
+                    'races': len(fl['rows'][0]['races']), 'discards': fl['discards'],
+                    'warn': (bad + unordered) > 0 and not combined, 'combined': combined and len(evs) > 1,
+                    'updated': ', '.join(ev['updated'] for ev in evs if ev['updated']),
+                })
+                print('OK', reg['name'], label, len(fl['rows']), 'regatistas', 'errores', bad, unordered)
+        except Exception as e:  # una regata que falla no para las demás
+            print('ERROR', reg['name'], e)
+            entry['error'] = str(e)
+            old = prev.get(reg['name'])
+            if old and old.get('pages'):
+                entry['pages'] = old['pages']
+                used.update(p['file'][2:-5] for p in old['pages'])
+        out.append(entry)
+    keep = {p['file'] for e in out for p in e['pages']}
+    for fn in os.listdir(os.path.join(ROOT, 'r')):
+        if 'r/' + fn not in keep:
+            os.remove(os.path.join(ROOT, 'r', fn))
+    json.dump({'read_at': NOW.strftime('%d/%m/%Y %H:%M'), 'regatas': out},
+              open(state_path, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+    write_index(out)
+
+
+def write_index(regs):
+    tpl = open(os.path.join(ROOT, 'tools', 'assets', 'index.html'), encoding='utf8').read()
+    data = json.dumps({'read_at': NOW.strftime('%d/%m/%Y %H:%M'), 'regatas': regs}, ensure_ascii=False).replace('<', '\\u003c')
+    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf8').write(tpl.replace('/*DATA*/null', data, 1))
+
+
+if __name__ == '__main__':
+    main()

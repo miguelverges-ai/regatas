@@ -1,6 +1,6 @@
 // Red primero: si hay conexión se descarga siempre la versión nueva;
 // sin conexión se muestra la última guardada.
-const CACHE = 'regatas-v1';
+const CACHE = 'regatas-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

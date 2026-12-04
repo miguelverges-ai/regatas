@@ -1,8 +1,9 @@
-<!doctype html><html lang="es"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F1F5F8"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
-<title>Descartes Mestre Rafel</title>
+<title>{{TITLE}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 :root {
+  /* Layout: sticky discard selector, three leader cards, then a scoresheet with one row per sailor and heat-coloured race cells */
   --bg: #F1F5F8;
   --surface: #FFFFFF;
   --ink: #0E2231;
@@ -64,6 +65,7 @@ h1 {
 }
 .sub { margin: 0; color: var(--muted); }
 
+/* discard selector */
 .bar {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
   margin-top: 18px; padding-block: 10px; background: var(--bg);
@@ -101,12 +103,13 @@ h1 {
   color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
 }
 
+/* top de clubes */
 .clubs { margin-top: 16px; padding: 12px 14px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .clubs-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .clubs h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
 .clubs-hd p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 .clubs .seg button { width: auto; height: 34px; padding: 0 12px; font-family: var(--f-body); font-size: 13px; font-weight: 600; }
-.cl-head, .cl { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(5, 58px) 62px 46px; column-gap: 8px; align-items: center; }
+.cl-head, .cl { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--ng, 5), 58px) 62px 46px; column-gap: 8px; align-items: center; }
 .cl-head { margin-top: 10px; padding: 6px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
 .cl-head span:nth-child(2) { text-align: left; }
 .cl { width: 100%; padding: 9px 6px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -138,6 +141,7 @@ h1 {
 .lb { display: none; }
 #cmore { display: block; margin: 4px auto 6px; padding: 8px 12px; }
 
+/* filters */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .filters input, .filters select {
   height: 40px; padding: 0 10px; background: var(--surface);
@@ -160,6 +164,7 @@ h1 {
   border: 1px solid var(--line-strong); border-radius: 8px; font-family: var(--f-mono); font-size: 12px;
 }
 
+/* scoresheet */
 .sheet { margin-top: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .hd, .row {
   display: grid; grid-template-columns: 76px minmax(0, 1fr) calc(var(--nc, 7) * (var(--cw, 46px) + 6px) - 6px) 112px 58px 62px 62px;
@@ -251,7 +256,7 @@ h1 {
   .cs { grid-area: cs; display: flex; gap: 12px; align-items: flex-start; }
   .ct, .creg { display: flex; flex-direction: column; align-items: flex-end; font-size: 15px; }
   .lb { display: block; font-family: var(--f-body); font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  .cells { grid-area: cells; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .cells { grid-area: cells; display: grid; grid-template-columns: repeat(var(--ng, 5), minmax(0, 1fr)); gap: 4px; }
   .cc { display: block; padding: 4px 0; border-radius: 6px; background: var(--bg); }
   .cc::before { display: block; }
   .row {
@@ -320,13 +325,13 @@ h1 {
 @media (prefers-reduced-motion: no-preference) {
   .seg button, .btn { transition: background-color .12s ease; }
 }
-</style></head><body>
+</style>
 
 <div class="app" id="app">
   <header>
-    <p class="eyebrow">Federación Balear de Vela · 27–29 nov 2026</p>
-    <h1>IX Trofeo Mestre Rafel</h1>
-    <p class="sub">Finals Escolars 2026 · Optimist · 81 regatistas · 7 pruebas</p>
+    <p class="eyebrow">{{EYEBROW}}</p>
+    <h1>{{H1}}</h1>
+    <p class="sub">{{SUB}}</p>
   </header>
 
   <div class="bar">
@@ -336,13 +341,7 @@ h1 {
         <span class="bar-h" id="hint"></span>
       </div>
       <div class="seg" id="seg" role="radiogroup" aria-labelledby="seglabel">
-        <button type="button" role="radio" data-n="0" aria-label="0 descartes">0</button>
-        <button type="button" role="radio" data-n="1" aria-label="1 descarte">1</button>
-        <button type="button" role="radio" data-n="2" aria-label="2 descartes">2</button>
-        <button type="button" role="radio" data-n="3" aria-label="3 descartes">3</button>
-        <button type="button" role="radio" data-n="4" aria-label="4 descartes">4</button>
-        <button type="button" role="radio" data-n="5" aria-label="5 descartes">5</button>
-        <button type="button" role="radio" data-n="6" aria-label="6 descartes">6</button>
+{{SEG}}
       </div>
       <label class="pdw" id="pdwrap" for="pd" hidden><span>Descartes proyección</span><select id="pd"></select></label>
     </div>
@@ -361,10 +360,7 @@ h1 {
     <p class="phint" id="phint"></p>
   </div>
 
-  <div class="qrow">
-    <span class="qleg"><span class="qi" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Clasificado por categoría 2027: <b>Sub16M 7</b> · <b>Sub16W 7</b> · <b>Sub13M 3</b> · <b>Sub13W 3</b>. <span id="qcount"></span></span>
-    <label class="qonly"><input type="checkbox" id="onlyq"> Solo clasificados</label>
-  </div>
+  {{QROW}}
 
   <section class="clubs" id="clubs" aria-labelledby="clt">
     <div class="clubs-hd">
@@ -378,7 +374,7 @@ h1 {
       </div>
     </div>
     <div class="cl-head" id="clhead">
-      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub16M" title="Filtrar por Sub16M">Sub16M</button><button type="button" class="chb" data-g="Sub16W" title="Filtrar por Sub16W">Sub16W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub11" title="Filtrar por Sub11">Sub11</button><span>Clasif.</span><span>Reg.</span>
+      <span></span><span>Club</span>{{CHB}}<span>Clasif.</span><span>Reg.</span>
     </div>
     <div id="clist"></div>
     <button type="button" class="link" id="cmore" hidden></button>
@@ -388,8 +384,8 @@ h1 {
     <input id="q" type="search" placeholder="Buscar por nombre, club o vela" aria-label="Buscar regatista">
     <select id="cat" aria-label="Categoría"></select>
     <select id="club" aria-label="Club"></select>
-    <select id="c27" aria-label="Categoría 2027"></select>
-    <select id="g27" aria-label="Género 2027"></select>
+    <select id="c27" aria-label="{{CATLABEL}}"></select>
+    <select id="g27" aria-label="Género {{YEARLBL}}"></select>
   </div>
 
   <div class="tools">
@@ -418,123 +414,40 @@ h1 {
   </div>
 
   <ul class="notes">
-    <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en el PDF. Los descartes van entre paréntesis y con borde discontinuo.</li>
+    <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
     <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
-    <li>Cat. y género 2027 salen del listado Categorías 2026-2027 Clase Optimist de Baleares, cruzado por nombre. Los 81 regatistas tienen dato.</li>
+    <li>{{NOTE_CAT}}</li>
     <li>Media es el puesto medio de las pruebas que cuentan: la puntuación neta dividida entre las pruebas que quedan tras los descartes. Cambia con el selector de descartes.</li>
-    <li>Top de clubes: cada fila muestra, por categoría 2027, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta los 81 regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
-    <li>Clasificados: se calculan por categoría y género 2027 sobre los 81 regatistas, con los descartes y la proyección que haya elegidos. El club, la búsqueda y el resto de filtros no cambian quién clasifica. Las categorías Sub11 no tienen plazas.</li>
+    <li>Top de clubes: cada fila muestra, por categoría, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta todos los regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
+    {{NOTE_Q}}
     <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
-    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 82, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 9 puestos, variable de 9 a 17 e irregular de 17 o más. Se calcula con las 7 pruebas, sin quitar descartes.</li>
-    <li>RDG, UFD y RET conservan los puntos del PDF (UFD y RET valen 82). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
+    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a {{MAXP}}, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de {{R1}} puestos, variable de {{R1}} a {{R2}} e irregular de {{R2}} o más. Se calcula con las {{NR}} pruebas, sin quitar descartes.</li>
+    <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen {{MAXP}}). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
   </ul>
-  <section class="links" aria-labelledby="lk">
-    <h2 id="lk">Enlaces de interés</h2>
-    <p>Para validar los datos con las fuentes oficiales.</p>
-    <ul>
-      <li><a href="https://www.federacionbalearvela.org/es/default/ranking/index/ini/1" target="_blank" rel="noopener noreferrer"><b>Ranking Fede</b><span>Federación Balear de Vela · ranking</span></a></li>
-      <li><a href="https://www.federacionbalearvela.org/uploaded_files/Categorias%202027%20Baleares.pdf_21765_es.pdf" target="_blank" rel="noopener noreferrer"><b>Categorías 2027</b><span>Federación Balear de Vela · PDF Baleares</span></a></li>
-    </ul>
-  </section>
-  <p class="src">Datos: Sailti Scoring Soft, 30/11/2026 10:55, 7 pruebas, 1 descarte.</p>
+  {{LINKS}}
+  <p class="src">{{SRC}}</p>
 </div>
 
 <script>
 (function () {
-  const NR = 7, OFFICIAL = 1;
-  const HOME = 'CN Cala Gamba';
+  // <logic>
+  const CFG = /*CFG*/{}/*END*/;
+  const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
+  const HOME = CFG.HOME;
   // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
-  const DATA = [
-    ["2337","CORONADO GARCÍA, Mario","CMSAP - C'an Pastilla","","Sub13M",[2,29,11,5,5,2,5],59,30],
-    ["3719","PALOU, Jan","RCN Palma","TEAM RCNP","Sub16M",[7,4,1,8,10,5,18],53,35],
-    ["3477","LLULL, Miquel","RCN Palma","TEAM RCNP","Sub13M",[6,13,2,23,19,1,10],74,51],
-    ["3733","NUESCHEN BARDAVIO, Luca","CN s'Arenal","#CNAPOWER","Sub16M",[14,27,16,7,1,15,2],82,55],
-    ["3525","AMIEL HAZELL, Louis","CM Mahón","","Sub13M",[12,35,3,15,12,12,1],90,55],
-    ["3019","SÁNCHEZ BORRÁS, Aina","CN s'Arenal","#CNAPOWER","Sub13W",[43,5,17,4,7,13,9],98,55],
-    ["4002","HORTA TRIAY, Jan","CN s'Arenal","#CNAPOWER","Sub16M",[13,22,15,13,3,18,7],91,69],
-    ["3510","BURGUÉS, Pedro","RCN Palma","TEAM RCNP","Sub16M",[1,21,12,20,15,19,28],116,88],
-    ["3668","JAUME PANIZA, Bartomeu","CN s'Arenal","#CNAPOWER","Sub16M",[4,10,14,21,2,48,38],137,89],
-    ["3667","FORTEZA-REY, Martina","RCN Palma","TEAM RCNP","Sub16W",[37,3,18,9,9,30,53],159,106],
-    ["3272","PALMER VILLALONGA, Mia","CN s'Arenal","#CNAPOWER","Sub16W",[42,8,40,19,13,4,25],151,109],
-    ["3457","LOPEZ ROMERO, Beltran","CN s'Arenal","#CNAPOWER","Sub16M",[26,1,29,30,26,14,17],143,113],
-    ["3536","JIMENEZ GONZALEZ, Diego","CN s'Arenal","#CNAPOWER","Sub16M",[51,11,33,11,33,29,4],172,121],
-    ["3673","SALES, Bruno","RCN Palma","TEAM RCNP","Sub16M",[21,48,6,14,34,23,23],169,121],
-    ["3174","RIGO GINARD, Maria Pau","CN Ràpita","","Sub13W",[36,54,44,2,24,6,13],179,125],
-    ["3778","MARTI VILLO, Alex","RCN Pto Pollença","","Sub13M",[19,17,8,53,40,28,14],179,126],
-    ["3509","MAUROVICH ALVAREZ SALA, Ian","CN Ibiza","TEAM NAAIX","Sub16M",[61,2,4,1,60,3,61],192,131],
-    ["3400","CLAR GARCÍA, Martí","RCN Palma","","Sub13M",[20,44,39,10,27,25,15],180,136],
-    ["3707","LAWRENCE, James","RCN Palma","","Sub13M",[8,19,28,28,29,26,32],170,138],
-    ["3663","GALIANA PLOMER, Angel","CN Cala Gamba","","Sub13M",[5,24,27,50,38,35,12],191,141],
-    ["3531","OSHA PEREZ, Mary-Anne","RCN Palma","","Sub16W",[22,49,21,25,16,10,50],193,143],
-    ["3399","GINER NAVARRO, Lucas","RCN Palma","TEAM RCNP","Sub13M",[40,34,30,12,49,8,20],193,144],
-    ["3273","SÁNCHEZ BORRÁS, Neus","CN s'Arenal","#CNAPOWER","Sub13W",[3,40,20,32,21,39,34],189,149],
-    ["3715","OOSTERHAVEN, Maud","CN s'Arenal","#CNAPOWER","Sub16W",[64,50,24,3,18,32,24],215,151],
-    ["3106","MAS MAS, Marti","CN Ràpita","","Sub16M",[11,33,48,51,6,16,42],207,156],
-    ["3576","VERGES PEÑA, Marta","CN Cala Gamba","","Sub16W",[18,25,73,29,52,17,16],230,157],
-    ["4010","SALVÀ ÁLVAREZ, Tomás","CN s'Arenal","#CNAPOWER","Sub16M",[52,39,10,22,46,38,3],210,158],
-    ["3137","TRAPERO ABAD, Darío","CMSAP - C'an Pastilla","","Sub16M",[41,14,19,6,42,42,37],201,159],
-    ["4007","JUAN DE SENTMENAT, Javier","RCN Palma","TEAM RCNP","Sub16M",[25,28,32,17,23,45,41],211,166],
-    ["3627","MENARGUEZ, Andrea","CMSAP - C'an Pastilla","","Sub16W",[9,55,41,61,14,11,44],235,174],
-    ["3524","MOLLOY, Ted","RCN Palma","TEAM RCNP","Sub16M",[29,31,22,58,43,24,26],233,175],
-    ["3718","PERALES REBOREDO, Daena","CN Cala Gamba","CASA MIA","Sub16W",[17,23,65,18,8,51,60],242,177],
-    ["3650","ORELL LLABRÉS, Joan","CN Cala Gamba","","Sub13M",[59,20,36,36,37,7,47],242,183],
-    ["3631","MATAS, Antoni","RCN Palma","TEAM RCNP","Sub16M",[16,12,63,26,28,49,52],246,183],
-    ["3450","CORONADO GARCÍA, Alonso","CMSAP - C'an Pastilla","","Sub16M",[71,7,37,38,36,31,35],255,184,{"0":"RDG"}],
-    ["2487","VIVÓ FONT, Felipe","CN Ciutadella","CNC TEAM","Sub16M",[66,9,5,56,73,37,19],265,192],
-    ["3334","FRUTOS, Elena","RCN Palma","TEAM RCNP","Sub13W",[49,18,49,37,4,36,51],244,193],
-    ["3573","ADROVER MORENO, Carme","CN Ràpita","","Sub16W",[27,32,23,45,11,73,59],270,197],
-    ["1606","MORRO APERADOR, Borja","CM Mahón","","Sub11M",[32,38,25,31,39,43,33],241,198],
-    ["1295","PARDO YDOATE, Ignacio","CM Mahón","","Sub13M",[39,30,43,39,67,41,8],267,200],
-    ["3304","DE VILLALONGA SUÁREZ, Carlota","CN s'Arenal","#CNAPOWER","Sub16W",[28,60,7,42,66,21,48],272,206],
-    ["3287","VICENS REUS, Tristán","CN Cala Gamba","","Sub16M",[69,15,35,35,41,69,11],275,206],
-    ["3649","ADROVER MORENO, Lluc","CN Ràpita","","Sub13M",[31,47,34,41,31,55,22],261,206],
-    ["3695","PALMERO GOMEZ, Martina","CN s'Estanyol","COHETE ROSA","Sub13W",[67,67,13,57,20,47,6],277,210],
-    ["2644","CALDENTEY IGLESIAS, Marc","CN s'Arenal","#CNAPOWER","Sub11M",[10,74,9,55,17,54,67],286,212],
-    ["2519","ESTECHE ESCANDELL, Laia","CN s'Arenal","#CNAPOWER","Sub16W",[45,73,38,34,35,20,40],285,212],
-    ["3574","ZAYNOUN MARTORELL, Marta","CMSAP - C'an Pastilla","","Sub13W",[47,57,57,16,30,9,57],273,216],
-    ["3505","RUIZ, Pep","CM Mahón","","Sub13M",[15,43,46,59,22,33,64],282,218],
-    ["3567","MUÑOZ SÁNCHEZ, Diego","CN Cala Gamba","","Sub16M",[23,6,69,27,55,60,49],289,220],
-    ["2491","GREGORIO CARRERAS, Marc","CM Mahón","","Sub16M",[30,46,52,43,54,22,29],276,222],
-    ["3587","NUESCHEN BARDAVIO, Bruno","CN s'Arenal","#CNAPOWER","Sub16M",[33,36,50,24,48,46,36],273,223],
-    ["3462","JIMENEZ-ALFARO FACUNDO, Luca","RCN Palma","TEAM RCNP","Sub13M",[35,26,31,52,44,44,46],278,226],
-    ["2320","PAYERAS GAYÀ, Bruno","CN Ràpita","","Sub13M",[38,52,53,48,32,27,31],281,228],
-    ["3709","CASCO EL AZEM, Lamis","CN Ibiza","MARINA IBIZA","Sub16W",[24,41,61,44,25,40,68],303,235],
-    ["3283","CHEN, Jiahong","CN Ibiza","MARINA IBIZA","Sub16M",[34,16,55,46,64,72,27],314,242],
-    ["2198","IGLESIAS, Jon","CV Puerto d'Andratx","","Sub13M",[48,37,47,74,68,53,21],348,274],
-    ["2613","PICORNELL FIOL, Carla","CN Cala Gamba","","Sub13W",[72,58,51,54,53,34,39],361,289,{"0":"RDG"}],
-    ["3710","TORRES BAYONA, Eric","CN Ibiza","MARINA IBIZA","Sub11M",[62,45,26,49,58,52,66],358,292],
-    ["3721","IVANOV, Nikolai","CN s'Estanyol","","Sub16M",[58,63,58,62,51,61,30],383,320],
-    ["22","GARCÍA RIQUER, Yoel","Club Mare Nostrum","","Sub13M",[55,76,62,33,50,58,76],410,334],
-    ["3040","PONS RIVEIRO, Romeo","CM Mahón","","Sub16M",[44,59,79,64,74,57,45],422,343],
-    ["2800","MOLINA FARE, Regina","CN Cala Gamba","","Sub13W",[74,72,45,40,70,66,54],421,347,{"0":"RDG"}],
-    ["3027","POMO, Valentina","CN Ibiza","MARINA IBIZA","Sub16W",[70,79,54,47,56,63,62],431,352],
-    ["2322","PLANELLS CAVATTONI, Giulio","CN Sant Antoni","","Sub16M",[46,69,74,75,47,74,43],428,353],
-    ["3048","TORRES BAYONA, Lluc","CN Ibiza","MARINA IBIZA","Sub13M",[50,51,66,60,65,75,73],440,365],
-    ["3539","MARIAGES LÓPEZ, Núria","CN Ciutadella","CNC TEAM","Sub13W",[73,65,72,65,59,50,56],440,367,{"0":"RDG"}],
-    ["1423","CARDONA MANCEBO, Iris","CN Ibiza","MARINA IBIZA","Sub16W",[54,70,68,70,45,62,72],441,369],
-    ["1624","LLUFRIU SANCHO, Ona","CN Ciutadella","CNC TEAM","Sub13W",[57,75,78,63,69,56,55],453,375],
-    ["8897","HUERGO PAPALIA, Valentino","CN Ibiza","MARINA IBIZA","Sub11M",[68,61,67,76,62,59,58],451,375],
-    ["1925","DONATI, Nikola","CN Ibiza","MARINA IBIZA","Sub16M",[63,56,64,71,61,79,69],463,384],
-    ["111","DE VILLALONGA SUÁREZ, Telmo","CN s'Arenal","#CNAPOWER","Sub11M",[56,68,60,67,71,64,71],457,386],
-    ["48","TOALA MARCILLO, Mathias","Club Mare Nostrum","","Sub16M",[82,42,56,80,79,65,74],478,396,{"0":"UFD"}],
-    ["23","CASCO EL AZEM, Luay","CN Ibiza","MARINA IBIZA","Sub16M",[75,53,70,66,81,68,70],483,402,{"0":"RDG"}],
-    ["25","CIUC MURARIU, Calin","CN Santa Eulàlia","","Sub13M",[65,64,59,72,72,71,75],478,403],
-    ["3428","PETROSINO, Liam","CN Portitxol","portitxol team","Sub13M",[82,77,42,77,76,70,63],487,405,{"0":"UFD"}],
-    ["3193","GAVARI FABREGUES, Pau","CM Mahón","","Sub11M",[60,80,75,68,63,78,65],489,409],
-    ["2901","PLANELLS CAVATTONI, Flavia","CN Sant Antoni","","Sub13W",[82,62,71,78,57,67,77],494,412,{"0":"RET"}],
-    ["3511","JIMENEZ RODRIGUEZ RODRIGUEZ, Aina","CN Santa Eulàlia","","Sub16W",[53,78,76,69,75,76,78],505,427],
-    ["2318","ANDREU DUPUY, Júlia","RCN Pto Pollença","","Sub11W",[78,71,80,73,77,77,79],535,455,{"0":"RDG"}],
-    ["8898","DONATI, Sofia Laia","CN Ibiza","MARINA IBIZA","Sub11W",[77,66,77,81,80,80,80],541,460,{"0":"RDG"}],
-    ["3426","WEILLER RUIZ, Carla","CN Ràpita","","Sub11W",[76,81,81,79,78,81,81],557,476,{"0":"RDG"}]
-  ];
-  const CAT27 = {"22":"Sub16M","23":"Sub16M","25":"Sub16M","48":"Sub16M","111":"Sub11M","1295":"Sub16M","1423":"Sub16W","1606":"Sub13M","1624":"Sub16W","1925":"Sub16M","2198":"Sub13M","2318":"Sub11W","2320":"Sub16M","2322":"Sub16M","2337":"Sub13M","2487":"Sub16M","2491":"Sub16M","2519":"Sub16W","2613":"Sub13W","2644":"Sub13M","2800":"Sub16W","2901":"Sub13W","3019":"Sub16W","3027":"Sub16W","3040":"Sub16M","3048":"Sub16M","3106":"Sub16M","3137":"Sub16M","3174":"Sub13W","3193":"Sub11M","3272":"Sub16W","3273":"Sub16W","3283":"Sub16M","3287":"Sub16M","3304":"Sub16W","3334":"Sub16W","3399":"Sub16M","3400":"Sub16M","3426":"Sub11W","3428":"Sub13M","3450":"Sub16M","3457":"Sub16M","3462":"Sub16M","3477":"Sub16M","3505":"Sub16M","3509":"Sub16M","3510":"Sub16M","3511":"Sub16W","3524":"Sub16M","3525":"Sub13M","3531":"Sub16W","3536":"Sub16M","3539":"Sub13W","3567":"Sub16M","3573":"Sub16W","3574":"Sub13W","3576":"Sub16W","3587":"Sub16M","3627":"Sub16W","3631":"Sub16M","3649":"Sub13M","3650":"Sub16M","3663":"Sub16M","3667":"Sub16W","3668":"Sub16M","3673":"Sub16M","3695":"Sub16W","3707":"Sub13M","3709":"Sub16M","3710":"Sub13M","3715":"Sub16W","3718":"Sub16W","3719":"Sub16M","3721":"Sub16M","3733":"Sub16M","3778":"Sub16M","4002":"Sub16M","4007":"Sub16M","4010":"Sub16M","8897":"Sub11M","8898":"Sub11W"};
-  const normCat = c => c === 'u13M' ? 'Sub13M' : c === 'u16M' ? 'Sub16M' : c;
+  const DATA = /*DATA*/[]/*END*/;
+  // categoría+género por número de vela (de la web de la regata o de un listado externo)
+  const CAT27 = /*CAT27*/{}/*END*/;
+  const normCat = c => c;
+  const splitCat = g => { const m = /^(.*?)([MW])$/.exec(g || ''); return m ? [m[1], m[2]] : [g || '', '']; };
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const MAXP = DATA.length + 1;
+  const R1 = Math.round(DATA.length * 0.11), R2 = Math.round(DATA.length * 0.21);
   const rows = DATA.map((d, i) => ({
     i, sail: d[0], name: d[1], club: d[2], team: d[3], cat: normCat(d[4]),
     p: d[5], total: d[6], net: d[7], codes: d[8] || {},
-    c27: CAT27[d[0]] ? CAT27[d[0]].slice(0, -1) : '',
-    g27: CAT27[d[0]] ? CAT27[d[0]].slice(-1) : '',
+    c27: splitCat(CAT27[d[0]])[0],
+    g27: splitCat(CAT27[d[0]])[1],
     mean: d[5].reduce((a, b) => a + b, 0) / d[5].length,
     sd: Math.sqrt(d[5].reduce((a, b) => a + Math.pow(b - d[5].reduce((s, t) => s + t, 0) / d[5].length, 2), 0) / d[5].length),
     hay: norm([d[1], d[2], d[3], d[0], 'esp ' + d[0], normCat(d[4])].join(' '))
@@ -552,6 +465,7 @@ h1 {
   function same(a, b) {
     return a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
   }
+  // suma y descarta los D peores resultados de sc
   function tally(sc, D) {
     const order = sc.map((_, i) => i).sort((a, b) => sc[b] - sc[a] || a - b);
     const disc = new Set(order.slice(0, D));
@@ -564,6 +478,9 @@ h1 {
     kept.sort((a, b) => a - b);
     return { disc, net: r6(net), total: r6(total), kept: kept.map(r6) };
   }
+  // nd: descartes sobre las pruebas reales. k: pruebas proyectadas (cada una vale la media del regatista
+  // con nd descartes). D: descartes aplicados al conjunto de pruebas reales y proyectadas.
+  // ref: puestos de referencia por r.i (si no, se compara con el orden oficial).
   function compute(nd, k, D, ref) {
     k = k || 0;
     if (D == null) D = nd;
@@ -582,7 +499,8 @@ h1 {
     });
     return res;
   }
-  const QUOTA = { Sub16M: 7, Sub16W: 7, Sub13M: 3, Sub13W: 3 };
+  // plazas de clasificación por categoría y género 2027
+  const QUOTA = CFG.QUOTA || {};
   function qualify(res) {
     const cnt = {};
     res.forEach(x => {
@@ -592,26 +510,29 @@ h1 {
     });
     return res;
   }
-  const CLUB_GROUPS = ['Sub16M', 'Sub16W', 'Sub13M', 'Sub13W', 'Sub11'];
+  const CLUB_GROUPS = CFG.GROUPS, MERGE = CFG.MERGE || [];
+  // regatistas y clasificados por club y grupo de categoría 2027 (res ya pasó por qualify)
   function clubStats(res) {
     const m = new Map();
     res.forEach(x => {
       if (!m.has(x.r.club)) m.set(x.r.club, { club: x.r.club, n: 0, q: 0, g: {} });
       const c = m.get(x.r.club);
-      const key = x.r.c27 === 'Sub11' ? 'Sub11' : x.grp;
+      const key = MERGE.indexOf(x.r.c27) >= 0 ? x.r.c27 : x.grp;
       const e = c.g[key] || (c.g[key] = { n: 0, q: 0 });
       c.n++; e.n++;
       if (x.q) { c.q++; e.q++; }
     });
     return Array.from(m.values());
   }
+  // </logic>
 
-  const state = { cs: 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: 'all', club: 'all', c27: 'all', g27: 'all' };
+  const NOQ = !Object.keys(QUOTA).length;
+  const state = { cs: NOQ ? 'n' : 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: 'all', club: 'all', c27: 'all', g27: 'all' };
   const $ = id => document.getElementById(id);
   const fmt = v => v.toFixed(1).replace('.', ',');
   const num = v => Number.isInteger(v) ? String(v) : fmt(v);
   const fmtc = v => v < 10 ? fmt(v) : String(Math.round(v));
-  let refLabel = 'el PDF';
+  let refLabel = 'la clasificación oficial';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nameHtml = n => {
     const i = n.indexOf(', ');
@@ -620,16 +541,17 @@ h1 {
   };
   const plural = (n, a, b) => n === 1 ? a : b;
 
-  const catOpts = [
-    ['all', 'Categorías'], ['Sub16', 'Sub16 (todos)'], ['Sub16M', 'Sub16M'], ['Sub16W', 'Sub16W'],
-    ['Sub13', 'Sub13 (todos)'], ['Sub13M', 'Sub13M'], ['Sub13W', 'Sub13W'],
-    ['Sub11', 'Sub11 (todos)'], ['Sub11M', 'Sub11M'], ['Sub11W', 'Sub11W']
-  ];
+  // filter controls
+  const catOpts = [['all', 'Categorías']].concat(CFG.CATS.map(c => [c, c]));
   $('cat').innerHTML = catOpts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
-  $('c27').innerHTML = [['all', 'Cat. 2027'], ['Sub16', 'Sub16 en 2027'], ['Sub13', 'Sub13 en 2027'], ['Sub11', 'Sub11 en 2027']]
+  $('c27').innerHTML = [['all', CFG.CATLABEL]].concat(CFG.BASES.map(b => [b, b + CFG.INLBL]))
     .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
-  $('g27').innerHTML = [['all', 'Género 2027'], ['M', 'Chicos (M)'], ['W', 'Chicas (W)']]
+  $('g27').innerHTML = [['all', 'Género' + CFG.YLBL], ['M', 'Chicos (M)'], ['W', 'Chicas (W)']]
     .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  if (!CFG.HAS_GENDER) $('g27').hidden = true;
+  if (!CFG.FILTER_BASE) $('c27').hidden = true;
+  document.documentElement.style.setProperty('--ng', CLUB_GROUPS.length);
+  if (NOQ) { $('cseg').hidden = true; $('app').classList.add('noq'); }
   const clubs = Array.from(new Set(rows.map(r => r.club))).sort((a, b) => a.localeCompare(b, 'es'));
   $('club').innerHTML = '<option value="all">Clubes</option>' +
     clubs.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
@@ -644,7 +566,7 @@ h1 {
   function spark(x) {
     const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
     const px = i => pad + i * (W - 2 * pad) / (n - 1);
-    const py = v => pad + (Math.min(v, 82) - 1) / 81 * (H - 2 * pad);
+    const py = v => pad + (Math.min(v, MAXP) - 1) / (MAXP - 1) * (H - 2 * pad);
     const pts = p.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ');
     const my = py(x.r.mean).toFixed(1);
     const dots = p.map((v, i) => '<circle class="pt' + (x.disc.has(i) ? ' d' : '') + '" cx="' + px(i).toFixed(1) + '" cy="' + py(v).toFixed(1) + '" r="2.3"/>').join('');
@@ -653,21 +575,23 @@ h1 {
       '<polyline class="ln" points="' + pts + '"/>' + dots + '</svg>';
   }
   function regLabel(r) {
-    const k = r.sd < 9 ? ['e', 'Estable'] : r.sd < 17 ? ['v', 'Variable'] : ['i', 'Irregular'];
+    const k = r.sd < R1 ? ['e', 'Estable'] : r.sd < R2 ? ['v', 'Variable'] : ['i', 'Irregular'];
     return '<span class="rl ' + k[0] + '" title="Desviación de ' + r.sd.toFixed(1) + ' puestos entre pruebas">' + k[1] + ' <small>±' + Math.round(r.sd) + '</small></span>';
   }
 
+  // categoría 2027 activa en los filtros, con el mismo nombre que los grupos del top de clubes (p. ej. Sub16M, Sub11)
   const catKey = () => state.c27 === 'all' ? '' : state.c27 + (state.g27 === 'all' ? '' : state.g27);
   function setCat(g) {
-    state.c27 = g.slice(0, 5);
-    state.g27 = g.length > 5 ? g.slice(5) : 'all';
+    const p = MERGE.indexOf(g) >= 0 ? [g, ''] : splitCat(g);
+    state.c27 = p[0];
+    state.g27 = p[1] || 'all';
   }
   function clubRow(c, rank, maxN, on) {
     const cells = CLUB_GROUPS.map(g => {
       const e = c.g[g];
       if (!e) return '<span class="cc" data-l="' + g + '">–</span>';
       const on = state.club === c.club && catKey() === g;
-      if (g === 'Sub11') return '<span class="cc' + (on ? ' on' : '') + '" data-g="Sub11" data-l="' + g + '" title="Sub11: ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + ', sin plazas"><b>' + e.n + '</b></span>';
+      if (MERGE.indexOf(g) >= 0 || NOQ) return '<span class="cc' + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + (NOQ ? '' : ', sin plazas') + '"><b>' + e.n + '</b></span>';
       return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'clasificado', 'clasificados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
     }).join('');
     const w = Math.round(c.n / maxN * 100), wq = c.n ? Math.round(c.q / c.n * 100) : 0;
@@ -685,7 +609,7 @@ h1 {
         (pd ? '(' + fmtc(pv) + ')' : fmtc(pv)) + '</span>';
     }
     const v = x.r.p[k], d = x.disc.has(k), code = x.r.codes[k];
-    const h = 5 + Math.round(35 * (82 - Math.min(v, 82)) / 81);
+    const h = 5 + Math.round(35 * (MAXP - Math.min(v, MAXP)) / (MAXP - 1));
     const t = 'P' + (k + 1) + ': ' + v + ' puntos' + (d ? ', descartada' : '') + (code ? ', ' + code : '');
     return '<span class="c' + (d ? ' d' : '') + '" data-r="P' + (k + 1) + '" style="--h:' + h + '%" title="' + t + '">' +
       (d ? '(' + v + ')' : v) + (code ? '<i class="cd">' + code + '</i>' : '') + '</span>';
@@ -700,8 +624,8 @@ h1 {
     return '<article class="row' + (x.pos <= 3 ? ' top' : '') + (r.club === HOME ? ' cg' : '') + '">' +
       '<div class="pos"><b>' + x.pos + '</b>' + mv + (showF ? '<span class="fp" title="Puesto dentro del filtro">#' + x.fpos + '</span>' : '') + '</div>' +
       '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Clasificado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Clasificado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
-      '<div class="meta"><span class="sail">ESP ' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span><span>' + (r.cat || 'Sin categoría') + '</span>' +
-      (r.c27 ? '<span class="c27" title="Categoría y género 2027 del Ranking Insular">2027: ' + r.c27 + r.g27 + '</span>' : '') +
+      '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span><span>' + (r.cat || 'Sin categoría') + '</span>' +
+      (CFG.SHOW_ROW_CAT && r.c27 ? '<span class="c27" title="' + CFG.ROWTITLE + '">' + CFG.ROWLBL + r.c27 + r.g27 + '</span>' : '') +
       (x.q ? '<span class="qc">' + x.gr + 'º ' + x.grp + '</span>' : '') +
       '</div></div>' +
       '<div class="races">' + cells + '</div>' +
@@ -720,11 +644,12 @@ h1 {
     if (k) { ref = []; cur.forEach(x => { ref[x.r.i] = x.pos; }); }
     const res = qualify(k ? compute(nd, k, D, ref) : cur);
     const qn = res.filter(x => x.q).length;
-    $('qcount').textContent = qn + ' de ' + res.length + ' clasifican con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
-    refLabel = k ? 'la clasificación actual' : 'el PDF';
+    if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' clasifican con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
+    refLabel = k ? 'la clasificación actual' : 'la clasificación oficial';
 
     $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + ' pruebas';
 
+    // projection controls
     $('pseg').querySelectorAll('button').forEach(b => {
       const on = +b.dataset.k === k;
       b.setAttribute('aria-checked', on ? 'true' : 'false');
@@ -742,6 +667,7 @@ h1 {
     $('sheet').style.setProperty('--nc', N);
     $('rc').innerHTML = Array.from({ length: N }, (_, i) => '<span>P' + (i + 1) + '</span>').join('');
 
+    // status
     if (k) {
       const ch = res.filter(x => x.delta !== 0).length;
       $('status').innerHTML = '<span>Proyección: +' + k + ' ' + plural(k, 'regata', 'regatas') + ' con la media de cada regatista y ' + D + ' ' + plural(D, 'descarte', 'descartes') + ' sobre ' + N + ' pruebas. ' +
@@ -750,15 +676,16 @@ h1 {
     } else if (nd === OFFICIAL) {
       const ok = res.filter(x => x.net === x.r.net && x.pos === x.r.i + 1).length;
       $('status').innerHTML = ok === res.length
-        ? '<span class="ok">✓ Coincide con el PDF oficial: ' + ok + ' de ' + res.length + ' puestos y puntuaciones netas.</span>'
-        : '<span class="warn">' + (res.length - ok) + ' de ' + res.length + ' filas no coinciden con el PDF.</span>';
+        ? '<span class="ok">✓ Coincide con la clasificación oficial: ' + ok + ' de ' + res.length + ' puestos y puntuaciones netas.</span>'
+        : '<span class="warn">' + (res.length - ok) + ' de ' + res.length + ' filas no coinciden con la clasificación oficial.</span>';
     } else {
       const ch = res.filter(x => x.delta !== 0).length;
-      $('status').innerHTML = '<span>' + ch + ' de ' + res.length + ' regatistas cambian de puesto frente al PDF (' +
+      $('status').innerHTML = '<span>' + ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la oficial (' +
         OFFICIAL + ' ' + plural(OFFICIAL, 'descarte', 'descartes') + ').</span>' +
-        '<button type="button" class="link" data-reset="1">Volver al PDF</button>';
+        '<button type="button" class="link" data-reset="1">Volver a la oficial</button>';
     }
 
+    // top de clubes
     const stats = clubStats(res);
     const maxN = Math.max.apply(null, stats.map(c => c.n));
     stats.sort((a, b) => state.cs === 'n'
@@ -773,7 +700,7 @@ h1 {
     $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, state.club === p[0].club)).join('');
     $('cmore').hidden = stats.length <= TOP;
     $('cmore').textContent = state.cAll ? 'Ver solo el top ' + TOP : 'Ver los ' + stats.length + ' clubes';
-    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas · ' + qn + ' clasificados con los descartes' + (k ? ' y la proyección' : '') + ' actuales';
+    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' clasificados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
     $('clhead').querySelectorAll('.chb').forEach(b => b.classList.toggle('on', b.dataset.g === catKey()));
     $('cseg').querySelectorAll('button').forEach(b => {
       const on = b.dataset.s === state.cs;
@@ -781,6 +708,7 @@ h1 {
       b.tabIndex = on ? 0 : -1;
     });
 
+    // filters
     const q = norm(state.q.trim());
     const filterOn = state.cat !== 'all' || state.club !== 'all' || state.c27 !== 'all' || state.g27 !== 'all' || state.onlyQ || q !== '';
     curFiltered = filterOn;
@@ -878,11 +806,12 @@ h1 {
     render();
   });
 
+  // copy the visible ranking as tab-separated text (plain numbers, so Sheets reads them as numbers)
   function tsv() {
-    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat 2027', 'Género 2027'].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Clasificado']));
+    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat ' + CFG.YEAR, 'Género ' + CFG.YEAR].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Clasificado']));
     const n2 = v => Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',');
     const lines = visible.map(x => (curFiltered ? [x.fpos] : []).concat([
-      x.pos, 'ESP ' + x.r.sail, x.r.name, x.r.club, x.r.cat, x.r.c27, x.r.g27,
+      x.pos, x.r.sail, x.r.name, x.r.club, x.r.cat, x.r.c27, x.r.g27,
       x.sc.map(n2), n2(x.total), n2(x.net), x.avg.toFixed(2).replace('.', ','),
       Array.from(x.disc).sort((a, b) => a - b).map(k => 'P' + (k + 1)).join(' '), x.q ? 'Sí' : ''
     ]).join('\t'));
@@ -913,10 +842,3 @@ h1 {
   setNd(OFFICIAL);
 })();
 </script>
-
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(function () {});
-}
-</script>
-</body></html>
