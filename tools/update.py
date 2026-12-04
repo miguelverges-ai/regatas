@@ -85,6 +85,8 @@ def read_event(url):
     fleets = []
     for cid, ajax in pairs:
         part = get(BASE + ajax)
+        if not upd:
+            upd = re.search(r'[ÚU]ltima actualizaci[oó]n:?\s*([\d/]+\s+[\d:]+)', html.unescape(re.sub(r'<[^>]+>', ' ', part)), re.I)
         f = parse_table(part)
         if not f['rows']:
             continue
@@ -228,7 +230,8 @@ def combine(events, label):
                 for j in range(nr):
                     codes[str(len(races) + j)] = 'DNC'
                 races += [len(f['rows']) + 1] * nr
-        rows.append({**last, 'races': races, 'codes': codes, 'total': sum(races)})
+        first = next(people[k][id(f)] for _, f in parts if id(f) in people[k])
+        rows.append({**last, 'cat': first['cat'], 'races': races, 'codes': codes, 'total': sum(races)})
     for r in rows:
         r['net'] = rank_key(r['races'], disc, fixed(r['codes']))[0]
         r['net'] = int(r['net']) if float(r['net']).is_integer() else round(r['net'], 2)
