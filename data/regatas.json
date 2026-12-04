@@ -1,5 +1,5 @@
 {
- "read_at": "04/12/2026 23:54",
+ "read_at": "05/12/2026 00:00",
  "regatas": [
   {
    "name": "Campeonato Baleares -Finales Escolares 2026/2027",
@@ -97,6 +97,14 @@
     }
    ],
    "error": ""
+  },
+  {
+   "name": "RCNP- Ciudad de Palma ABANCA 2025",
+   "urls": [
+    "https://www.trofeociutatdepalma.com/resultados.php"
+   ],
+   "pages": [],
+   "error": "No encuentro la tabla de resultados en https://www.trofeociutatdepalma.com/resultados.php"
   }
  ]
 }
