@@ -443,9 +443,12 @@ h1 {
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const MAXP = DATA.length + 1;
   const R1 = Math.round(DATA.length * 0.11), R2 = Math.round(DATA.length * 0.21);
+  const NOEXC = ['DNE', 'DGM'];
   const rows = DATA.map((d, i) => ({
     i, sail: d[0], name: d[1], club: d[2], team: d[3], cat: normCat(d[4]),
     p: d[5], total: d[6], net: d[7], codes: d[8] || {},
+    // DNE y DGM no se pueden descartar (RRS 90.3(b) y A5)
+    fx: Object.keys(d[8] || {}).filter(k => NOEXC.indexOf(d[8][k]) >= 0).map(Number),
     c27: splitCat(CAT27[d[0]])[0],
     g27: splitCat(CAT27[d[0]])[1],
     mean: d[5].reduce((a, b) => a + b, 0) / d[5].length,
@@ -466,8 +469,8 @@ h1 {
     return a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
   }
   // suma y descarta los D peores resultados de sc
-  function tally(sc, D) {
-    const order = sc.map((_, i) => i).sort((a, b) => sc[b] - sc[a] || a - b);
+  function tally(sc, D, fx) {
+    const order = sc.map((_, i) => i).filter(i => !fx || fx.indexOf(i) < 0).sort((a, b) => sc[b] - sc[a] || a - b);
     const disc = new Set(order.slice(0, D));
     let net = 0, total = 0;
     const kept = [];
@@ -485,10 +488,10 @@ h1 {
     k = k || 0;
     if (D == null) D = nd;
     const res = rows.map(r => {
-      const b = tally(r.p, nd);
+      const b = tally(r.p, nd, r.fx);
       const base = b.net / (NR - nd);
       const sc = k ? r.p.concat(Array(k).fill(base)) : r.p;
-      const t = k ? tally(sc, D) : b;
+      const t = k ? tally(sc, D, r.fx) : b;
       return { r, sc, disc: t.disc, net: t.net, total: t.total, kept: t.kept, last: sc[sc.length - 1],
         base, avg: t.net / (sc.length - (k ? D : nd)) };
     });

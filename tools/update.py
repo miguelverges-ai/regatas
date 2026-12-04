@@ -166,15 +166,28 @@ def fill_codes(r, n):
         for i in oth:
             r['races'][i] = left / len(oth)
     r['races'] = [int(v) if float(v).is_integer() else round(v, 2) for v in r['races']]
+    # La web redondea totales con decimales (p. ej. DNC = 58,5): se usa el valor exacto
+    tot = sum(r['races'])
+    net = sum(v for v, s in zip(r['races'], r['struck']) if not s)
+    for k, v in (('total', tot), ('net', net)):
+        if r[k] is not None and abs(r[k] - v) < 1:
+            r[k] = int(v) if float(v).is_integer() else round(v, 2)
 
 
 # ---------- combinación y clasificación ----------
-def worst(races, d):
-    return set(sorted(range(len(races)), key=lambda i: (-races[i], i))[:d])
+NOEXC = {'DNE', 'DGM'}  # no se pueden descartar
 
 
-def rank_key(races, d):
-    drop = worst(races, d)
+def fixed(codes):
+    return {int(k) for k, v in (codes or {}).items() if v in NOEXC}
+
+
+def worst(races, d, fx=()):
+    return set(sorted((i for i in range(len(races)) if i not in fx), key=lambda i: (-races[i], i))[:d])
+
+
+def rank_key(races, d, fx=()):
+    drop = worst(races, d, fx)
     kept = sorted(v for i, v in enumerate(races) if i not in drop)
     return (sum(kept), kept, races[-1])
 
@@ -217,10 +230,10 @@ def combine(events, label):
                 races += [len(f['rows']) + 1] * nr
         rows.append({**last, 'races': races, 'codes': codes, 'total': sum(races)})
     for r in rows:
-        r['net'] = rank_key(r['races'], disc)[0]
+        r['net'] = rank_key(r['races'], disc, fixed(r['codes']))[0]
         r['net'] = int(r['net']) if float(r['net']).is_integer() else round(r['net'], 2)
         r['total'] = int(r['total']) if float(r['total']).is_integer() else round(r['total'], 2)
-    rows.sort(key=lambda r: rank_key(r['races'], disc))
+    rows.sort(key=lambda r: rank_key(r['races'], disc, fixed(r['codes'])))
     names = []
     for i, (ev, f) in enumerate(parts):
         names += ['R%d·%s' % (i + 1, x) for x in f['race_names']]
@@ -236,10 +249,10 @@ def check(rows, d):
     bad = 0
     for r in rows:
         tot = sum(r['races'])
-        net = tot - sum(sorted(r['races'], reverse=True)[:d])
+        net = rank_key(r['races'], d, fixed(r['codes']))[0]
         if abs(tot - (r['total'] or 0)) > 0.01 or abs(net - (r['net'] or 0)) > 0.01:
             bad += 1
-    keys = [rank_key(r['races'], d) for r in rows]
+    keys = [rank_key(r['races'], d, fixed(r['codes'])) for r in rows]
     out = sum(1 for i in range(len(keys) - 1) if keys[i] > keys[i + 1])
     return bad, out
 
