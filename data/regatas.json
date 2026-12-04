@@ -1,5 +1,5 @@
 {
- "read_at": "04/12/2026 23:52",
+ "read_at": "04/12/2026 23:54",
  "regatas": [
   {
    "name": "Campeonato Baleares -Finales Escolares 2026/2027",
@@ -15,7 +15,7 @@
      "discards": 1,
      "warn": false,
      "combined": false,
-     "updated": ""
+     "updated": "30/11/2026 10:55:30"
     }
    ],
    "error": ""
@@ -35,7 +35,7 @@
      "discards": 2,
      "warn": false,
      "combined": true,
-     "updated": ""
+     "updated": "01/10/2026 13:30:43, 28/09/2026 9:59:33"
     },
     {
      "file": "r/campeonato-de-mallorca-optimist-2026-optimist-d.html",
@@ -45,7 +45,7 @@
      "discards": 0,
      "warn": false,
      "combined": false,
-     "updated": ""
+     "updated": "01/10/2026 13:30:43"
     }
    ],
    "error": ""
@@ -64,7 +64,7 @@
      "discards": 1,
      "warn": false,
      "combined": false,
-     "updated": ""
+     "updated": "01/10/2026 13:30:43"
     },
     {
      "file": "r/campeonato-de-mallorca-optimist-2026-trofeu-tomas-darder-optimist-d.html",
@@ -74,7 +74,7 @@
      "discards": 0,
      "warn": false,
      "combined": false,
-     "updated": ""
+     "updated": "01/10/2026 13:30:43"
     }
    ],
    "error": ""
@@ -93,7 +93,7 @@
      "discards": 1,
      "warn": false,
      "combined": false,
-     "updated": ""
+     "updated": "28/09/2026 9:59:33"
     }
    ],
    "error": ""
