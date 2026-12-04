@@ -105,7 +105,9 @@ def surname_first(n):
 
 
 def parse_table(part):
-    trs = re.findall(r'<tr\b[^>]*>([\s\S]*?)</tr>', part)
+    # Las filas de la web no cierran </tr>: se corta cada fila donde empieza la siguiente
+    body = re.split(r'</table>', part, 1)[0]
+    trs = [re.split(r'</tr>|</tbody>|</thead>', c, 1)[0] for c in re.split(r'<tr\b[^>]*>', body)[1:]]
     head, rows = None, []
     for tr in trs:
         if head is None and '<th' in tr:
