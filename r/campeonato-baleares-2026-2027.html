@@ -340,7 +340,6 @@ h1 {
   .seg button, .btn { transition: background-color .12s ease; }
 }
 .gname { font-weight: 600; color: var(--ink); }
-.ct, .cc.hq, .cl-head span:nth-last-child(2) { visibility: hidden; }
 </style>
 
 <div class="app" id="app">
@@ -383,7 +382,10 @@ h1 {
     <p class="phint" id="phint"></p>
   </div>
 
-  <div class="qrow" hidden><span id="qcount"></span><input type="checkbox" id="onlyq"></div>
+  <div class="qrow">
+    <span class="qleg"><span class="qi" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Clasificado por categoría 2027: <b>Sub16M 7</b> · <b>Sub16W 7</b> · <b>Sub13M 3</b> · <b>Sub13W 3</b>. <span id="qcount"></span></span>
+    <label class="qonly"><input type="checkbox" id="onlyq"> Solo clasificados</label>
+  </div>
 
   <section class="clubs" id="clubs" aria-labelledby="clt">
     <div class="clubs-hd">
@@ -397,7 +399,7 @@ h1 {
       </div>
     </div>
     <div class="cl-head" id="clhead">
-      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub16W" title="Filtrar por Sub16W">Sub16W</button><button type="button" class="chb" data-g="Sub16M" title="Filtrar por Sub16M">Sub16M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><span>Clasif.</span><span>Reg.</span>
+      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub16M" title="Filtrar por Sub16M">Sub16M</button><button type="button" class="chb" data-g="Sub16W" title="Filtrar por Sub16W">Sub16W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub11" title="Filtrar por Sub11">Sub11</button><span>Clasif.</span><span>Reg.</span>
     </div>
     <div id="clist"></div>
     <button type="button" class="link" id="cmore" hidden></button>
@@ -407,8 +409,8 @@ h1 {
     <input id="q" type="search" placeholder="Buscar por nombre, club o vela" aria-label="Buscar regatista">
     <select id="cat" aria-label="Categoría"></select>
     <select id="club" aria-label="Club"></select>
-    <select id="c27" aria-label="Categoría base"></select>
-    <select id="g27" aria-label="Género "></select>
+    <select id="c27" aria-label="Categoría 2027"></select>
+    <select id="g27" aria-label="Género 2027"></select>
   </div>
 
   <div class="tools">
@@ -439,10 +441,10 @@ h1 {
   <ul class="notes">
     <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
     <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
-    <li>Las categorías y el género salen de la propia web de la regata.</li>
+    <li>Cat. y género 2027 salen del listado Categorías 2026-2027 Clase Optimist de Baleares, cruzado por número de vela.</li>
     <li>Media es el puesto medio de las pruebas que cuentan: la puntuación neta dividida entre las pruebas que quedan tras los descartes. Cambia con el selector de descartes.</li>
     <li>Top de clubes: cada fila muestra, por categoría, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta todos los regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
-    
+    <li>Clasificados: se calculan por categoría y género sobre todos los regatistas, con los descartes y la proyección que haya elegidos. El club, la búsqueda y el resto de filtros no cambian quién clasifica. Las categorías sin plazas no clasifican.</li>
     <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
     <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 82, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 9 puestos, variable de 9 a 17 e irregular de 17 o más. Se calcula con las 7 pruebas, sin quitar descartes.</li>
     <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 82). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
@@ -452,15 +454,16 @@ h1 {
     <p>Para validar los datos con las fuentes oficiales.</p>
     <ul>
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/finals-escolars-2026-ix-trofeo-mestre-rafel" target="_blank" rel="noopener noreferrer"><b>FINALS ESCOLARS 2026- IX TROFEO MESTRE RAFEL</b><span>Resultados oficiales</span></a></li>
+      <li><a href="https://www.federacionbalearvela.org/uploaded_files/Categorias%202027%20Baleares.pdf_21765_es.pdf" target="_blank" rel="noopener noreferrer"><b>Categorías 2027</b><span>Federación Balear de Vela · PDF Baleares</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: FINALS ESCOLARS 2026- IX TROFEO MESTRE RAFEL. Actualización de la web: 30/11/2026 10:55:30. 7 pruebas, 1 descarte. Leído el 05/12/2026 00:39.</p>
+  <p class="src">Datos: FINALS ESCOLARS 2026- IX TROFEO MESTRE RAFEL. Actualización de la web: 30/11/2026 10:55:30. 7 pruebas, 1 descarte. Leído el 05/12/2026 00:50.</p>
 </div>
 
 <script>
 (function () {
   // <logic>
-  const CFG = {"NR":7,"OFFICIAL":1,"HOME":"CN Cala Gamba","QUOTA":{},"GROUPS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M"],"MERGE":[],"BASES":["Sub16","Sub13","Sub11"],"CATS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M"],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
+  const CFG = {"NR":7,"OFFICIAL":1,"HOME":"CN Cala Gamba","QUOTA":{"Sub16M":7,"Sub16W":7,"Sub13M":3,"Sub13W":3},"GROUPS":["Sub16M","Sub16W","Sub13M","Sub13W","Sub11"],"MERGE":["Sub11"],"BASES":["Sub16","Sub13","Sub11"],"CATS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M"],"YEAR":"2027","YLBL":" 2027","INLBL":" en 2027","CATLABEL":"Cat. 2027","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":true,"ROWLBL":"2027: ","ROWTITLE":"Categoría y género 2027"};
   const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
   const HOME = CFG.HOME;
   // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
@@ -548,7 +551,7 @@ h1 {
     ["ESP 3426","WEILLER RUIZ, Carla","CN Ràpita","","Sub11W",[76,81,81,79,78,81,81],557,476,{"0":"RDG"}]
   ];
   // categoría+género por número de vela (de la web de la regata o de un listado externo)
-  const CAT27 = {"ESP 2337":"Sub13M","ESP 3719":"Sub16M","ESP 3477":"Sub13M","ESP 3733":"Sub16M","ESP 3525":"Sub13M","ESP 3019":"Sub13W","ESP 4002":"Sub16M","ESP 3510":"Sub16M","ESP 3668":"Sub16M","ESP 3667":"Sub16W","ESP 3272":"Sub16W","ESP 3457":"Sub16M","ESP 3536":"Sub16M","ESP 3673":"Sub16M","ESP 3174":"Sub13W","ESP 3778":"Sub13M","ESP 3509":"Sub16M","ESP 3400":"Sub13M","ESP 3707":"Sub13M","ESP 3663":"Sub13M","ESP 3531":"Sub16W","ESP 3399":"Sub13M","ESP 3273":"Sub13W","ESP 3715":"Sub16W","ESP 3106":"Sub16M","ESP 3576":"Sub16W","ESP 4010":"Sub16M","ESP 3137":"Sub16M","ESP 4007":"Sub16M","ESP 3627":"Sub16W","ESP 3524":"Sub16M","ESP 3718":"Sub16W","ESP 3650":"Sub13M","ESP 3631":"Sub16M","ESP 3450":"Sub16M","ESP 2487":"Sub16M","ESP 3334":"Sub13W","ESP 3573":"Sub16W","ESP 1606":"Sub11M","ESP 1295":"Sub13M","ESP 3304":"Sub16W","ESP 3287":"Sub16M","ESP 3649":"Sub13M","ESP 3695":"Sub13W","ESP 2644":"Sub11M","ESP 2519":"Sub16W","ESP 3574":"Sub13W","ESP 3505":"Sub13M","ESP 3567":"Sub16M","ESP 2491":"Sub16M","ESP 3587":"Sub16M","ESP 3462":"Sub13M","ESP 2320":"Sub13M","ESP 3709":"Sub16W","ESP 3283":"Sub16M","ESP 2198":"Sub13M","ESP 2613":"Sub13W","ESP 3710":"Sub11M","ESP 3721":"Sub16M","ESP 22":"Sub13M","ESP 3040":"Sub16M","ESP 2800":"Sub13W","ESP 3027":"Sub16W","ESP 2322":"Sub16M","ESP 3048":"Sub13M","ESP 3539":"Sub13W","ESP 1423":"Sub16W","ESP 1624":"Sub13W","ESP 8897":"Sub11M","ESP 1925":"Sub16M","ESP 111":"Sub11M","ESP 48":"Sub16M","ESP 23":"Sub16M","ESP 25":"Sub13M","ESP 3428":"Sub13M","ESP 3193":"Sub11M","ESP 2901":"Sub13W","ESP 3511":"Sub16W","ESP 2318":"Sub11W","ESP 8898":"Sub11W","ESP 3426":"Sub11W"};
+  const CAT27 = {"ESP 2337":"Sub13M","ESP 3719":"Sub16M","ESP 3477":"Sub16M","ESP 3733":"Sub16M","ESP 3525":"Sub13M","ESP 3019":"Sub16W","ESP 4002":"Sub16M","ESP 3510":"Sub16M","ESP 3668":"Sub16M","ESP 3667":"Sub16W","ESP 3272":"Sub16W","ESP 3457":"Sub16M","ESP 3536":"Sub16M","ESP 3673":"Sub16M","ESP 3174":"Sub13W","ESP 3778":"Sub16M","ESP 3509":"Sub16M","ESP 3400":"Sub16M","ESP 3707":"Sub13M","ESP 3663":"Sub16M","ESP 3531":"Sub16W","ESP 3399":"Sub16M","ESP 3273":"Sub16W","ESP 3715":"Sub16W","ESP 3106":"Sub16M","ESP 3576":"Sub16W","ESP 4010":"Sub16M","ESP 3137":"Sub16M","ESP 4007":"Sub16M","ESP 3627":"Sub16W","ESP 3524":"Sub16M","ESP 3718":"Sub16W","ESP 3650":"Sub16M","ESP 3631":"Sub16M","ESP 3450":"Sub16M","ESP 2487":"Sub16M","ESP 3334":"Sub16W","ESP 3573":"Sub16W","ESP 1606":"Sub13M","ESP 1295":"Sub16M","ESP 3304":"Sub16W","ESP 3287":"Sub16M","ESP 3649":"Sub13M","ESP 3695":"Sub16W","ESP 2644":"Sub13M","ESP 2519":"Sub16W","ESP 3574":"Sub13W","ESP 3505":"Sub16M","ESP 3567":"Sub16M","ESP 2491":"Sub16M","ESP 3587":"Sub16M","ESP 3462":"Sub16M","ESP 2320":"Sub16M","ESP 3709":"Sub16M","ESP 3283":"Sub16M","ESP 2198":"Sub13M","ESP 2613":"Sub13W","ESP 3710":"Sub13M","ESP 3721":"Sub16M","ESP 22":"Sub16M","ESP 3040":"Sub16M","ESP 2800":"Sub16W","ESP 3027":"Sub16W","ESP 2322":"Sub16M","ESP 3048":"Sub16M","ESP 3539":"Sub13W","ESP 1423":"Sub16W","ESP 1624":"Sub16W","ESP 8897":"Sub11M","ESP 1925":"Sub16M","ESP 111":"Sub11M","ESP 48":"Sub16M","ESP 23":"Sub16M","ESP 25":"Sub16M","ESP 3428":"Sub13M","ESP 3193":"Sub11M","ESP 2901":"Sub13W","ESP 3511":"Sub16W","ESP 2318":"Sub11W","ESP 8898":"Sub11W","ESP 3426":"Sub11W"};
   const normCat = c => c;
   const splitCat = g => { const m = /^(.*?)([MW])$/.exec(g || ''); return m ? [m[1], m[2]] : [g || '', '']; };
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
