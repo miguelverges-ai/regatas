@@ -106,6 +106,14 @@ def surname_first(n):
     return n
 
 
+def norm_cat(c):
+    """Unifica nombres de categoría según config.json (p. ej. u15M -> Sub16M)."""
+    c = c.replace(' ', '')
+    m = re.match(r'^(.*?)([MW]?)$', c)
+    base, g = m.group(1), m.group(2)
+    return CFG.get('cat_alias', {}).get(base, base) + g
+
+
 def parse_table(part):
     # Las filas de la web no cierran </tr>: se corta cada fila donde empieza la siguiente
     body = re.split(r'</table>', part, 1)[0]
@@ -138,7 +146,7 @@ def parse_table(part):
             'team': text(tds[i_team]) if i_team is not None else '',
             'name': surname_first(text(tds[i_crew])) if i_crew is not None else '',
             'club': text(tds[i_club]) if i_club is not None else '',
-            'cat': text(tds[i_cat]).replace(' ', '') if i_cat is not None else '',
+            'cat': norm_cat(text(tds[i_cat])) if i_cat is not None else '',
             'races': races, 'codes': codes, 'struck': struck,
             'net': num(i_net), 'total': num(i_tot),
         })
