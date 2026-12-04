@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
 </style></head><body>
-<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0F58BF"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png"><title>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder · Optimist D</title>
+<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0F58BF"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png"><title>Campeonato Baleares 2026 /2027</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
@@ -346,9 +346,9 @@ h1 {
 <div class="app" id="app">
   <header>
     <a class="back" href="../">← Todas las regatas</a>
-    <p class="eyebrow">Federación Balear de Vela · actualizado 01/10/2026 13:30:43</p>
-    <h1>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</h1>
-    <p class="sub">Optimist D · 13 regatistas · 3 pruebas</p>
+    <p class="eyebrow">Federación Balear de Vela · actualizado 30/11/2026 10:55:30</p>
+    <h1>Campeonato Baleares 2026 /2027</h1>
+    <p class="sub">Optimist · 81 regatistas · 7 pruebas</p>
   </header>
 
   <div class="bar">
@@ -361,6 +361,10 @@ h1 {
         <button type="button" role="radio" data-n="0" aria-label="0 descartes">0</button>
         <button type="button" role="radio" data-n="1" aria-label="1 descarte">1</button>
         <button type="button" role="radio" data-n="2" aria-label="2 descartes">2</button>
+        <button type="button" role="radio" data-n="3" aria-label="3 descartes">3</button>
+        <button type="button" role="radio" data-n="4" aria-label="4 descartes">4</button>
+        <button type="button" role="radio" data-n="5" aria-label="5 descartes">5</button>
+        <button type="button" role="radio" data-n="6" aria-label="6 descartes">6</button>
       </div>
       <label class="pdw" id="pdwrap" for="pd" hidden><span>Descartes proyección</span><select id="pd"></select></label>
     </div>
@@ -393,7 +397,7 @@ h1 {
       </div>
     </div>
     <div class="cl-head" id="clhead">
-      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><span>Clasif.</span><span>Reg.</span>
+      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub16W" title="Filtrar por Sub16W">Sub16W</button><button type="button" class="chb" data-g="Sub16M" title="Filtrar por Sub16M">Sub16M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><span>Clasif.</span><span>Reg.</span>
     </div>
     <div id="clist"></div>
     <button type="button" class="link" id="cmore" hidden></button>
@@ -440,43 +444,111 @@ h1 {
     <li>Top de clubes: cada fila muestra, por categoría, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta todos los regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
     
     <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
-    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 14, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 1 puestos, variable de 1 a 3 e irregular de 3 o más. Se calcula con las 3 pruebas, sin quitar descartes.</li>
-    <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 14). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
+    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 82, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 9 puestos, variable de 9 a 17 e irregular de 17 o más. Se calcula con las 7 pruebas, sin quitar descartes.</li>
+    <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 82). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
   </ul>
   <section class="links" aria-labelledby="lk">
     <h2 id="lk">Enlaces de interés</h2>
     <p>Para validar los datos con las fuentes oficiales.</p>
     <ul>
-      <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
+      <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/finals-escolars-2026-ix-trofeo-mestre-rafel" target="_blank" rel="noopener noreferrer"><b>FINALS ESCOLARS 2026- IX TROFEO MESTRE RAFEL</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 00:23.</p>
+  <p class="src">Datos: FINALS ESCOLARS 2026- IX TROFEO MESTRE RAFEL. Actualización de la web: 30/11/2026 10:55:30. 7 pruebas, 1 descarte. Leído el 05/12/2026 00:39.</p>
 </div>
 
 <script>
 (function () {
   // <logic>
-  const CFG = {"NR":3,"OFFICIAL":0,"HOME":"CN Cala Gamba","QUOTA":{},"GROUPS":["Sub13W","Sub13M","Sub11W","Sub11M"],"MERGE":[],"BASES":["Sub13","Sub11"],"CATS":["Sub13W","Sub13M","Sub11W","Sub11M",""],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
+  const CFG = {"NR":7,"OFFICIAL":1,"HOME":"CN Cala Gamba","QUOTA":{},"GROUPS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M"],"MERGE":[],"BASES":["Sub16","Sub13","Sub11"],"CATS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M"],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
   const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
   const HOME = CFG.HOME;
   // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
   const DATA = [
-    ["ESP 90","GAVELA MARCOS, Leo","CN s'Arenal","#CNAPOWER","Sub13M",[1,1,1],3,3],
-    ["ESP 2260","REGALADO COMAS, Francisco","CN Portitxol","","Sub11M",[2,6,2],10,10],
-    ["ESP 2974","TIENZA FERNÁNDEZ, Carlota","CN s'Arenal","","Sub11W",[4,3,3],10,10],
-    ["ESP 125","LLEONART PIN, Patrick","CN Portitxol","","Sub11M",[6,2,5],13,13],
-    ["ESP 2649","GONZALVEZ MIRANDA, Bernat","CN s'Arenal","","",[3,5,7],15,15],
-    ["ESP 481","RIOS SAHUQUILLO, Ana","CN Portitxol","","",[5,4,6],15,15],
-    ["ESP 1617","HERNANDEZ COLOBBIO, Mateo","CN Portitxol","TEMPORAL","Sub11M",[8,11,4],23,23],
-    ["ESP 88","SIMIONI MENDEZ, Matteo","CN s'Arenal","","",[10,7,9],26,26],
-    ["ESP 2483","IKIOUZIS, Isabella","CN Portitxol","","Sub13W",[9,9,8],26,26],
-    ["ESP 2871","TIENZA FERNÁNDEZ, Guillermo Antonio","CN s'Arenal","","",[7,10,10],27,27],
-    ["ESP 60","CALDENTEY IGLESIAS, Álex","CN s'Arenal","","",[11,8,14],33,33,{"2":"DNC"}],
-    ["ESP 80","SEGURA YOTOVA, Olivia","CN s'Arenal","","",[12,12,14],38,38,{"2":"DNC"}],
-    ["ESP 2452","MASCARO CARNICERO, Antonio","CN Portitxol","","",[14,14,14],42,42,{"0":"DNC","1":"DNC","2":"DNC"}]
+    ["ESP 2337","CORONADO GARCÍA, Mario","CMSAP - C'an Pastilla","","Sub13M",[2,29,11,5,5,2,5],59,30],
+    ["ESP 3719","PALOU, Jan","RCN Palma","TEAM RCNP","Sub16M",[7,4,1,8,10,5,18],53,35],
+    ["ESP 3477","LLULL, Miquel","RCN Palma","TEAM RCNP","Sub13M",[6,13,2,23,19,1,10],74,51],
+    ["ESP 3733","NUESCHEN BARDAVIO, Luca","CN s'Arenal","#CNAPOWER","Sub16M",[14,27,16,7,1,15,2],82,55],
+    ["ESP 3525","AMIEL HAZELL, Louis","CM Mahón","","Sub13M",[12,35,3,15,12,12,1],90,55],
+    ["ESP 3019","SÁNCHEZ BORRÁS, Aina","CN s'Arenal","#CNAPOWER","Sub13W",[43,5,17,4,7,13,9],98,55],
+    ["ESP 4002","HORTA TRIAY, Jan","CN s'Arenal","#CNAPOWER","Sub16M",[13,22,15,13,3,18,7],91,69],
+    ["ESP 3510","BURGUÉS, Pedro","RCN Palma","TEAM RCNP","Sub16M",[1,21,12,20,15,19,28],116,88],
+    ["ESP 3668","JAUME PANIZA, Bartomeu","CN s'Arenal","#CNAPOWER","Sub16M",[4,10,14,21,2,48,38],137,89],
+    ["ESP 3667","FORTEZA-REY, Martina","RCN Palma","TEAM RCNP","Sub16W",[37,3,18,9,9,30,53],159,106],
+    ["ESP 3272","PALMER VILLALONGA, Mia","CN s'Arenal","#CNAPOWER","Sub16W",[42,8,40,19,13,4,25],151,109],
+    ["ESP 3457","LOPEZ ROMERO, Beltran","CN s'Arenal","#CNAPOWER","Sub16M",[26,1,29,30,26,14,17],143,113],
+    ["ESP 3536","JIMENEZ GONZALEZ, Diego","CN s'Arenal","#CNAPOWER","Sub16M",[51,11,33,11,33,29,4],172,121],
+    ["ESP 3673","SALES, Bruno","RCN Palma","TEAM RCNP","Sub16M",[21,48,6,14,34,23,23],169,121],
+    ["ESP 3174","RIGO GINARD, Maria Pau","CN Ràpita","","Sub13W",[36,54,44,2,24,6,13],179,125],
+    ["ESP 3778","MARTI VILLO, Alex","RCN Pto Pollença","","Sub13M",[19,17,8,53,40,28,14],179,126],
+    ["ESP 3509","MAUROVICH ALVAREZ SALA, Ian","CN Ibiza","TEAM NAAIX","Sub16M",[61,2,4,1,60,3,61],192,131],
+    ["ESP 3400","CLAR GARCÍA, Martí","RCN Palma","","Sub13M",[20,44,39,10,27,25,15],180,136],
+    ["ESP 3707","LAWRENCE, James","RCN Palma","","Sub13M",[8,19,28,28,29,26,32],170,138],
+    ["ESP 3663","GALIANA PLOMER, Angel","CN Cala Gamba","","Sub13M",[5,24,27,50,38,35,12],191,141],
+    ["ESP 3531","OSHA PEREZ, Mary-Anne","RCN Palma","","Sub16W",[22,49,21,25,16,10,50],193,143],
+    ["ESP 3399","GINER NAVARRO, Lucas","RCN Palma","TEAM RCNP","Sub13M",[40,34,30,12,49,8,20],193,144],
+    ["ESP 3273","SÁNCHEZ BORRÁS, Neus","CN s'Arenal","#CNAPOWER","Sub13W",[3,40,20,32,21,39,34],189,149],
+    ["ESP 3715","OOSTERHAVEN, Maud","CN s'Arenal","#CNAPOWER","Sub16W",[64,50,24,3,18,32,24],215,151],
+    ["ESP 3106","MAS MAS, Marti","CN Ràpita","","Sub16M",[11,33,48,51,6,16,42],207,156],
+    ["ESP 3576","VERGES PEÑA, Marta","CN Cala Gamba","","Sub16W",[18,25,73,29,52,17,16],230,157],
+    ["ESP 4010","SALVÀ ÁLVAREZ, Tomás","CN s'Arenal","#CNAPOWER","Sub16M",[52,39,10,22,46,38,3],210,158],
+    ["ESP 3137","TRAPERO ABAD, Darío","CMSAP - C'an Pastilla","","Sub16M",[41,14,19,6,42,42,37],201,159],
+    ["ESP 4007","JUAN DE SENTMENAT, Javier","RCN Palma","TEAM RCNP","Sub16M",[25,28,32,17,23,45,41],211,166],
+    ["ESP 3627","MENARGUEZ, Andrea","CMSAP - C'an Pastilla","","Sub16W",[9,55,41,61,14,11,44],235,174],
+    ["ESP 3524","MOLLOY, Ted","RCN Palma","TEAM RCNP","Sub16M",[29,31,22,58,43,24,26],233,175],
+    ["ESP 3718","PERALES REBOREDO, Daena","CN Cala Gamba","CASA MIA","Sub16W",[17,23,65,18,8,51,60],242,177],
+    ["ESP 3650","ORELL LLABRÉS, Joan","CN Cala Gamba","","Sub13M",[59,20,36,36,37,7,47],242,183],
+    ["ESP 3631","MATAS, Antoni","RCN Palma","TEAM RCNP","Sub16M",[16,12,63,26,28,49,52],246,183],
+    ["ESP 3450","CORONADO GARCÍA, Alonso","CMSAP - C'an Pastilla","","Sub16M",[71,7,37,38,36,31,35],255,184,{"0":"RDG"}],
+    ["ESP 2487","VIVÓ FONT, Felipe","CN Ciutadella","CNC TEAM","Sub16M",[66,9,5,56,73,37,19],265,192],
+    ["ESP 3334","FRUTOS, Elena","RCN Palma","TEAM RCNP","Sub13W",[49,18,49,37,4,36,51],244,193],
+    ["ESP 3573","ADROVER MORENO, Carme","CN Ràpita","","Sub16W",[27,32,23,45,11,73,59],270,197],
+    ["ESP 1606","MORRO APERADOR, Borja","CM Mahón","","Sub11M",[32,38,25,31,39,43,33],241,198],
+    ["ESP 1295","PARDO YDOATE, Ignacio","CM Mahón","","Sub13M",[39,30,43,39,67,41,8],267,200],
+    ["ESP 3304","DE VILLALONGA SUÁREZ, Carlota","CN s'Arenal","#CNAPOWER","Sub16W",[28,60,7,42,66,21,48],272,206],
+    ["ESP 3287","VICENS REUS, Tristán","CN Cala Gamba","","Sub16M",[69,15,35,35,41,69,11],275,206],
+    ["ESP 3649","ADROVER MORENO, Lluc","CN Ràpita","","Sub13M",[31,47,34,41,31,55,22],261,206],
+    ["ESP 3695","PALMERO GOMEZ, Martina","CN s'Estanyol","COHETE ROSA","Sub13W",[67,67,13,57,20,47,6],277,210],
+    ["ESP 2644","CALDENTEY IGLESIAS, Marc","CN s'Arenal","#CNAPOWER","Sub11M",[10,74,9,55,17,54,67],286,212],
+    ["ESP 2519","ESTECHE ESCANDELL, Laia","CN s'Arenal","#CNAPOWER","Sub16W",[45,73,38,34,35,20,40],285,212],
+    ["ESP 3574","ZAYNOUN MARTORELL, Marta","CMSAP - C'an Pastilla","","Sub13W",[47,57,57,16,30,9,57],273,216],
+    ["ESP 3505","RUIZ, Pep","CM Mahón","","Sub13M",[15,43,46,59,22,33,64],282,218],
+    ["ESP 3567","MUÑOZ SÁNCHEZ, Diego","CN Cala Gamba","","Sub16M",[23,6,69,27,55,60,49],289,220],
+    ["ESP 2491","GREGORIO CARRERAS, Marc","CM Mahón","","Sub16M",[30,46,52,43,54,22,29],276,222],
+    ["ESP 3587","NUESCHEN BARDAVIO, Bruno","CN s'Arenal","#CNAPOWER","Sub16M",[33,36,50,24,48,46,36],273,223],
+    ["ESP 3462","JIMENEZ-ALFARO FACUNDO, Luca","RCN Palma","TEAM RCNP","Sub13M",[35,26,31,52,44,44,46],278,226],
+    ["ESP 2320","PAYERAS GAYÀ, Bruno","CN Ràpita","","Sub13M",[38,52,53,48,32,27,31],281,228],
+    ["ESP 3709","CASCO EL AZEM, Lamis","CN Ibiza","MARINA IBIZA","Sub16W",[24,41,61,44,25,40,68],303,235],
+    ["ESP 3283","CHEN, Jiahong","CN Ibiza","MARINA IBIZA","Sub16M",[34,16,55,46,64,72,27],314,242],
+    ["ESP 2198","IGLESIAS, Jon","CV Puerto d'Andratx","","Sub13M",[48,37,47,74,68,53,21],348,274],
+    ["ESP 2613","PICORNELL FIOL, Carla","CN Cala Gamba","","Sub13W",[72,58,51,54,53,34,39],361,289,{"0":"RDG"}],
+    ["ESP 3710","TORRES BAYONA, Eric","CN Ibiza","MARINA IBIZA","Sub11M",[62,45,26,49,58,52,66],358,292],
+    ["ESP 3721","IVANOV, Nikolai","CN s'Estanyol","","Sub16M",[58,63,58,62,51,61,30],383,320],
+    ["ESP 22","GARCÍA RIQUER, Yoel","Club Mare Nostrum","","Sub13M",[55,76,62,33,50,58,76],410,334],
+    ["ESP 3040","PONS RIVEIRO, Romeo","CM Mahón","","Sub16M",[44,59,79,64,74,57,45],422,343],
+    ["ESP 2800","MOLINA FARE, Regina","CN Cala Gamba","","Sub13W",[74,72,45,40,70,66,54],421,347,{"0":"RDG"}],
+    ["ESP 3027","POMO, Valentina","CN Ibiza","MARINA IBIZA","Sub16W",[70,79,54,47,56,63,62],431,352],
+    ["ESP 2322","PLANELLS CAVATTONI, Giulio","CN Sant Antoni","","Sub16M",[46,69,74,75,47,74,43],428,353],
+    ["ESP 3048","TORRES BAYONA, Lluc","CN Ibiza","MARINA IBIZA","Sub13M",[50,51,66,60,65,75,73],440,365],
+    ["ESP 3539","MARIAGES LÓPEZ, Núria","CN Ciutadella","CNC TEAM","Sub13W",[73,65,72,65,59,50,56],440,367,{"0":"RDG"}],
+    ["ESP 1423","CARDONA MANCEBO, Iris","CN Ibiza","MARINA IBIZA","Sub16W",[54,70,68,70,45,62,72],441,369],
+    ["ESP 1624","LLUFRIU SANCHO, Ona","CN Ciutadella","CNC TEAM","Sub13W",[57,75,78,63,69,56,55],453,375],
+    ["ESP 8897","HUERGO PAPALIA, Valentino","CN Ibiza","MARINA IBIZA","Sub11M",[68,61,67,76,62,59,58],451,375],
+    ["ESP 1925","DONATI, Nikola","CN Ibiza","MARINA IBIZA","Sub16M",[63,56,64,71,61,79,69],463,384],
+    ["ESP 111","DE VILLALONGA SUÁREZ, Telmo","CN s'Arenal","#CNAPOWER","Sub11M",[56,68,60,67,71,64,71],457,386],
+    ["ESP 48","TOALA MARCILLO, Mathias","Club Mare Nostrum","","Sub16M",[82,42,56,80,79,65,74],478,396,{"0":"UFD"}],
+    ["ESP 23","CASCO EL AZEM, Luay","CN Ibiza","MARINA IBIZA","Sub16M",[75,53,70,66,81,68,70],483,402,{"0":"RDG"}],
+    ["ESP 25","CIUC MURARIU, Calin","CN Santa Eulàlia","","Sub13M",[65,64,59,72,72,71,75],478,403],
+    ["ESP 3428","PETROSINO, Liam","CN Portitxol","portitxol team","Sub13M",[82,77,42,77,76,70,63],487,405,{"0":"UFD"}],
+    ["ESP 3193","GAVARI FABREGUES, Pau","CM Mahón","","Sub11M",[60,80,75,68,63,78,65],489,409],
+    ["ESP 2901","PLANELLS CAVATTONI, Flavia","CN Sant Antoni","","Sub13W",[82,62,71,78,57,67,77],494,412,{"0":"RET"}],
+    ["ESP 3511","JIMENEZ RODRIGUEZ RODRIGUEZ, Aina","CN Santa Eulàlia","","Sub16W",[53,78,76,69,75,76,78],505,427],
+    ["ESP 2318","ANDREU DUPUY, Júlia","RCN Pto Pollença","","Sub11W",[78,71,80,73,77,77,79],535,455,{"0":"RDG"}],
+    ["ESP 8898","DONATI, Sofia Laia","CN Ibiza","MARINA IBIZA","Sub11W",[77,66,77,81,80,80,80],541,460,{"0":"RDG"}],
+    ["ESP 3426","WEILLER RUIZ, Carla","CN Ràpita","","Sub11W",[76,81,81,79,78,81,81],557,476,{"0":"RDG"}]
   ];
   // categoría+género por número de vela (de la web de la regata o de un listado externo)
-  const CAT27 = {"ESP 90":"Sub13M","ESP 2260":"Sub11M","ESP 2974":"Sub11W","ESP 125":"Sub11M","ESP 2649":"","ESP 481":"","ESP 1617":"Sub11M","ESP 88":"","ESP 2483":"Sub13W","ESP 2871":"","ESP 60":"","ESP 80":"","ESP 2452":""};
+  const CAT27 = {"ESP 2337":"Sub13M","ESP 3719":"Sub16M","ESP 3477":"Sub13M","ESP 3733":"Sub16M","ESP 3525":"Sub13M","ESP 3019":"Sub13W","ESP 4002":"Sub16M","ESP 3510":"Sub16M","ESP 3668":"Sub16M","ESP 3667":"Sub16W","ESP 3272":"Sub16W","ESP 3457":"Sub16M","ESP 3536":"Sub16M","ESP 3673":"Sub16M","ESP 3174":"Sub13W","ESP 3778":"Sub13M","ESP 3509":"Sub16M","ESP 3400":"Sub13M","ESP 3707":"Sub13M","ESP 3663":"Sub13M","ESP 3531":"Sub16W","ESP 3399":"Sub13M","ESP 3273":"Sub13W","ESP 3715":"Sub16W","ESP 3106":"Sub16M","ESP 3576":"Sub16W","ESP 4010":"Sub16M","ESP 3137":"Sub16M","ESP 4007":"Sub16M","ESP 3627":"Sub16W","ESP 3524":"Sub16M","ESP 3718":"Sub16W","ESP 3650":"Sub13M","ESP 3631":"Sub16M","ESP 3450":"Sub16M","ESP 2487":"Sub16M","ESP 3334":"Sub13W","ESP 3573":"Sub16W","ESP 1606":"Sub11M","ESP 1295":"Sub13M","ESP 3304":"Sub16W","ESP 3287":"Sub16M","ESP 3649":"Sub13M","ESP 3695":"Sub13W","ESP 2644":"Sub11M","ESP 2519":"Sub16W","ESP 3574":"Sub13W","ESP 3505":"Sub13M","ESP 3567":"Sub16M","ESP 2491":"Sub16M","ESP 3587":"Sub16M","ESP 3462":"Sub13M","ESP 2320":"Sub13M","ESP 3709":"Sub16W","ESP 3283":"Sub16M","ESP 2198":"Sub13M","ESP 2613":"Sub13W","ESP 3710":"Sub11M","ESP 3721":"Sub16M","ESP 22":"Sub13M","ESP 3040":"Sub16M","ESP 2800":"Sub13W","ESP 3027":"Sub16W","ESP 2322":"Sub16M","ESP 3048":"Sub13M","ESP 3539":"Sub13W","ESP 1423":"Sub16W","ESP 1624":"Sub13W","ESP 8897":"Sub11M","ESP 1925":"Sub16M","ESP 111":"Sub11M","ESP 48":"Sub16M","ESP 23":"Sub16M","ESP 25":"Sub13M","ESP 3428":"Sub13M","ESP 3193":"Sub11M","ESP 2901":"Sub13W","ESP 3511":"Sub16W","ESP 2318":"Sub11W","ESP 8898":"Sub11W","ESP 3426":"Sub11W"};
   const normCat = c => c;
   const splitCat = g => { const m = /^(.*?)([MW])$/.exec(g || ''); return m ? [m[1], m[2]] : [g || '', '']; };
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
