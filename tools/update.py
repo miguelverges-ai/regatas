@@ -209,6 +209,7 @@ def parse_table(part):
             'sail': text(tds[i_sail]) if i_sail is not None else '',
             'team': text(tds[i_team]) if i_team is not None else '',
             'name': surname_first(text(tds[i_crew])) if i_crew is not None else '',
+            'pid': (re.search(r'ficharegatista/[^/"\']*/(\d+)', tds[i_crew]) or [None, ''])[1] if i_crew is not None else '',
             'club': text(tds[i_club]) if i_club is not None else '',
             'cat': norm_cat(text(tds[i_cat])) if i_cat is not None else '',
             'races': races, 'codes': codes, 'struck': struck,
@@ -270,6 +271,61 @@ def sail_key(s):
     return re.sub(r'\s+', '', s).upper()
 
 
+def norm_txt(s):
+    s = unicodedata.normalize('NFD', s or '').encode('ascii', 'ignore').decode().upper()
+    return re.sub(r'[^A-Z0-9 ]+', ' ', s).strip()
+
+
+def split_name(n):
+    """'OSHA PEREZ, Mary-Anne' -> (['OSHA', 'PEREZ'], ['MARY', 'ANNE'])"""
+    sur, _, giv = n.partition(',')
+    return norm_txt(sur).split(), norm_txt(giv).split()
+
+
+def same_name(a, b):
+    """Mismo nombre de pila y apellidos compatibles: 'OSHA' encaja con 'OSHA PEREZ'."""
+    sa, ga = split_name(a)
+    sb, gb = split_name(b)
+    if not sa or not sb:
+        return norm_txt(a) == norm_txt(b)
+    if ga != gb or sa[0] != sb[0]:
+        return False
+    short, long_ = (sa, sb) if len(sa) <= len(sb) else (sb, sa)
+    return long_[:len(short)] == short
+
+
+def match_person(r, info, fid):
+    """Busca a la misma persona entre las ya vistas en otras regatas:
+    1) misma ficha de regatista de la Federación; 2) nombre compatible (y, si hay
+    varios, el mismo club); 3) misma vela con nombre compatible."""
+    free = {k: v for k, v in info.items() if fid not in v['seen']}
+    if r.get('pid'):  # dos fichas distintas de la Federación son dos personas, aunque el nombre encaje
+        free = {k: v for k, v in free.items() if not v['pids'] or r['pid'] in v['pids']}
+    if r.get('pid'):
+        hit = [k for k, v in free.items() if r['pid'] in v['pids']]
+        if hit:
+            return hit[0]
+    hit = [k for k, v in free.items() if any(same_name(r['name'], n) for n in v['names'])]
+    if len(hit) > 1:
+        hit = [k for k in hit if norm_txt(r['club']) in info[k]['clubs']] or hit[:0]
+    if len(hit) == 1:
+        return hit[0]
+    sk = sail_key(r['sail'])
+    hit = [k for k, v in free.items() if sk and sk in v['sails'] and any(same_name(r['name'], n) or not split_name(n)[0] for n in v['names'])]
+    return hit[0] if len(hit) == 1 else None
+
+
+def possible_duplicates(rows):
+    """Avisa de regatistas que parecen la misma persona en un mismo ranking."""
+    out = []
+    for i in range(len(rows)):
+        for j in range(i + 1, len(rows)):
+            a, b = rows[i], rows[j]
+            if (a.get('pid') and a.get('pid') == b.get('pid')) or same_name(a['name'], b['name']):
+                out.append('%s (%s) / %s (%s)' % (a['name'], a['sail'], b['name'], b['sail']))
+    return out
+
+
 def combine(events, label):
     """Suma las pruebas de varias regatas (misma flota). Quien falta en una regata
     recibe DNC = inscritos de esa regata + 1 en cada prueba."""
@@ -278,14 +334,23 @@ def combine(events, label):
         f = next((x for x in ev['fleets'] if x['label'] == label), None)
         if f:
             parts.append((ev, f))
-    people, order = {}, []
+    people, order, info = {}, [], {}
     for ev, f in parts:
         for r in f['rows']:
-            k = sail_key(r['sail']) or r['name'].upper()
-            if k not in people:
+            k = match_person(r, info, id(f))
+            if k is None:
+                k = len(order)
                 people[k] = {}
                 order.append(k)
+                info[k] = {'pids': set(), 'sails': set(), 'names': [], 'clubs': set(), 'seen': set()}
             people[k][id(f)] = r
+            i = info[k]
+            if r.get('pid'):
+                i['pids'].add(r['pid'])
+            i['sails'].add(sail_key(r['sail']))
+            i['names'].append(r['name'])
+            i['clubs'].add(norm_txt(r['club']))
+            i['seen'].add(id(f))
     disc = sum(official_discards(f) for _, f in parts)
     rows = []
     for k in order:
@@ -303,7 +368,10 @@ def combine(events, label):
                     codes[str(len(races) + j)] = 'DNC'
                 races += [len(f['rows']) + 1] * nr
         first = next(people[k][id(f)] for _, f in parts if id(f) in people[k])
-        rows.append({**last, 'cat': first['cat'], 'races': races, 'codes': codes, 'total': sum(races)})
+        names = [people[k][id(f)]['name'] for _, f in parts if id(f) in people[k]]
+        if len(set(sail_key(people[k][id(f)]['sail']) for _, f in parts if id(f) in people[k])) > 1 or len(set(names)) > 1:
+            print('  unido:', ' = '.join('%s (%s)' % (people[k][id(f)]['name'], people[k][id(f)]['sail']) for _, f in parts if id(f) in people[k]))
+        rows.append({**last, 'name': max(names, key=len), 'cat': first['cat'], 'races': races, 'codes': codes, 'total': sum(races)})
     for r in rows:
         r['net'] = rank_key(r['races'], disc, fixed(r['codes']))[1]
         r['net'] = int(r['net']) if float(r['net']).is_integer() else round(r['net'], 2)
@@ -339,7 +407,8 @@ def slug(s):
 
 
 def build_page(reg, fleet, events, combined, many_fleets):
-    ex = CFG.get('extras', {}).get(reg['name'], {})
+    # datos extra de config.json: por nombre de la hoja o por un trozo del enlace (no cambia si se renombra)
+    ex = next((v for k, v in CFG.get('extras', {}).items() if k == reg['name'] or any(k in u for u in reg['urls'])), {})
     rows, d = fleet['rows'], fleet['discards']
     nr = len(rows[0]['races'])
     def num(v):
@@ -435,6 +504,9 @@ def main():
                     fl = {**f, 'discards': official_discards(f)}
                     evs = events
                 bad, unordered = check(fl['rows'], fl['discards'])
+                dups = possible_duplicates(fl['rows'])
+                for d_ in dups:
+                    print('AVISO posible duplicado en', reg['name'], label, ':', d_)
                 base = slug(reg['name']) + ('-' + slug(label) if len(labels) > 1 else '')
                 s, i = base, 2
                 while s in used:
@@ -446,6 +518,7 @@ def main():
                     'file': 'r/%s.html' % s, 'fleet': label, 'sailors': len(fl['rows']),
                     'races': len(fl['rows'][0]['races']), 'discards': fl['discards'],
                     'warn': (bad + unordered) > 0 and not combined, 'combined': combined and len(evs) > 1,
+                    'dups': dups,
                     'updated': ', '.join(ev['updated'] for ev in evs if ev['updated']),
                 })
                 print('OK', reg['name'], label, len(fl['rows']), 'regatistas', 'errores', bad, unordered)

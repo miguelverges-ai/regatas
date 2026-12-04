@@ -96,7 +96,7 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
       const meta = p.sailors + ' regatistas · ' + p.races + ' pruebas · ' + p.discards + ' ' + (p.discards === 1 ? 'descarte' : 'descartes') +
         (p.updated ? ' · act. ' + esc(p.updated) : '');
       return '<a href="' + esc(p.file) + '" data-f="' + esc(p.file) + '"><span><span class="fn">' + esc(p.fleet) + '</span>' +
-        '<span class="fm">' + meta + (p.warn ? ' · <span class="wa">revisar: no cuadra con la oficial</span>' : '') + '</span></span>' +
+        '<span class="fm">' + meta + (p.warn ? ' · <span class="wa">revisar: no cuadra con la oficial</span>' : '') + (p.dups && p.dups.length ? ' · <span class="wa">revisar: ' + p.dups.length + ' posible' + (p.dups.length > 1 ? 's' : '') + ' regatista' + (p.dups.length > 1 ? 's' : '') + ' repetido' + (p.dups.length > 1 ? 's' : '') + '</span>' : '') + '</span></span>' +
         '<span class="go" aria-hidden="true">›</span></a>';
     }).join('');
     return '<li class="card' + (isLast ? ' last' : '') + '"><div class="hd"><h2 class="nm">' + esc(r.name) + '</h2>' +
