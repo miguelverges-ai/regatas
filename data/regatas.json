@@ -1,0 +1,38 @@
+{
+ "read_at": "04/12/2026 23:49",
+ "regatas": [
+  {
+   "name": "Campeonato Baleares -Finales Escolares 2026/2027",
+   "urls": [
+    "https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/finals-escolars-2026-ix-trofeo-mestre-rafel"
+   ],
+   "pages": [],
+   "error": "Las webs no tienen resultados todavía"
+  },
+  {
+   "name": "Campeonato de Mallorca Optimist 2026",
+   "urls": [
+    "https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder",
+    "https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026"
+   ],
+   "pages": [],
+   "error": "Las webs no tienen resultados todavía"
+  },
+  {
+   "name": "Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder",
+   "urls": [
+    "https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder"
+   ],
+   "pages": [],
+   "error": "Las webs no tienen resultados todavía"
+  },
+  {
+   "name": "Campeonato de Mallorca Optimist 2026 - TROFEU COLONYA",
+   "urls": [
+    "https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026"
+   ],
+   "pages": [],
+   "error": "Las webs no tienen resultados todavía"
+  }
+ ]
+}
