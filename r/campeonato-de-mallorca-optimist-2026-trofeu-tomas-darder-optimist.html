@@ -51,9 +51,10 @@ body::before {
   content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
   z-index: 10; background: var(--bg);
 }
-.app { max-width: 1040px; margin-inline: auto; }
-.app.wide { max-width: 1240px; }
+.app { max-width: 1480px; margin-inline: auto; }
+.app.wide { max-width: 1480px; }
 .sheet.projecting { --cw: 40px; }
+@media (min-width: 1300px) { .sheet { --cw: 52px; } .sheet.projecting { --cw: 46px; } }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -169,7 +170,7 @@ h1 {
 /* scoresheet */
 .sheet { margin-top: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .hd, .row {
-  display: grid; grid-template-columns: 76px minmax(0, 1fr) calc(var(--nc, 7) * (var(--cw, 46px) + 6px) - 6px) 112px 58px 62px 62px;
+  display: grid; grid-template-columns: 76px minmax(180px, 1fr) calc(var(--nc, 7) * (var(--cw, 46px) + 6px) - 6px) 112px 58px 62px 62px;
   column-gap: 14px; align-items: center; padding: 10px 14px;
 }
 .hd {
@@ -272,10 +273,21 @@ h1 {
   .sc { grid-area: sc; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
   .net { order: -1; font-size: 22px; }
   .lbl { display: inline; margin-right: 6px; font-family: var(--f-body); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
-  .races { grid-area: races; grid-template-columns: repeat(var(--nc, 7), minmax(0, 1fr)); gap: 5px; }
+  .races { grid-area: races; grid-template-columns: repeat(var(--ncm, var(--nc, 7)), minmax(0, 1fr)); gap: 5px; }
   .c { height: auto; min-height: 46px; padding: 4px 0; }
   .c::before { display: block; }
 }
+/* PC con más pruebas de las que caben en una línea: misma tarjeta que en el móvil */
+.sheet.stack .hd { display: none; }
+.sheet.stack .row { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "pos id sc" "races races races" "reg reg reg"; gap: 10px 14px; padding: 12px 16px; }
+.sheet.stack .pos { grid-area: pos; }
+.sheet.stack .id { grid-area: id; min-width: 0; }
+.sheet.stack .reg { grid-area: reg; flex-direction: row; align-items: center; gap: 10px; }
+.sheet.stack .sc { grid-area: sc; display: flex; flex-direction: row; align-items: baseline; gap: 18px; }
+.sheet.stack .lbl { display: inline; margin-right: 6px; font-family: var(--f-body); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.sheet.stack .races { grid-area: races; grid-template-columns: repeat(var(--nc, 7), minmax(0, 1fr)); gap: 6px; }
+.sheet.stack .c { height: auto; min-height: 46px; padding: 4px 0; }
+.sheet.stack .c::before { display: block; }
 @media (max-width: 560px) {
   body { font-size: 13px; padding-block: 12px 32px; }
   .eyebrow { font-size: 10px; }
@@ -440,7 +452,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 5 pruebas, 1 descarte. Leído el 05/12/2026 00:13.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 5 pruebas, 1 descarte. Leído el 05/12/2026 00:23.</p>
 </div>
 
 <script>
@@ -798,6 +810,8 @@ h1 {
     $('app').classList.toggle('wide', k > 0);
     $('sheet').classList.toggle('projecting', k > 0);
     $('sheet').style.setProperty('--nc', N);
+    $('sheet').style.setProperty('--ncm', N > 8 ? Math.ceil(N / 2) : N);
+    fit();
     $('rc').innerHTML = Array.from({ length: N }, (_, i) => '<span>P' + (i + 1) + '</span>').join('');
 
     // status
@@ -858,6 +872,14 @@ h1 {
       ? visible.map(x => rowHtml(x, filterOn)).join('')
       : '<div class="empty">Ningún regatista coincide con la búsqueda.</div>';
   }
+
+  // En PC, si las pruebas no caben junto al nombre, la fila pasa a formato tarjeta
+  function fit() {
+    const sh = $('sheet'), N = NR + state.k, cw = parseFloat(getComputedStyle(sh).getPropertyValue('--cw')) || 46;
+    const need = 76 + 180 + N * (cw + 6) - 6 + 112 + 58 + 62 + 62 + 6 * 14 + 28;
+    sh.classList.toggle('stack', window.innerWidth >= 820 && sh.clientWidth < need);
+  }
+  window.addEventListener('resize', fit);
 
   function setNd(n) {
     state.nd = n;
