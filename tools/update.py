@@ -43,7 +43,12 @@ def get(url, tries=3):
 
 def read_sheet():
     url = 'https://docs.google.com/spreadsheets/d/%s/export?format=csv&gid=0' % CFG['sheet_id']
-    txt = get(url)
+    try:
+        txt = get(url, tries=1)
+    except RuntimeError as e:
+        if '401' in str(e) or '403' in str(e):
+            raise RuntimeError('La hoja no es pública: en Google Sheets, Compartir > Acceso general > "Cualquier persona con el enlace" > Lector.')
+        raise
     if txt.lstrip().startswith('<'):
         raise RuntimeError('La hoja no es pública: en Google Sheets, Compartir > "Cualquier persona con el enlace" > Lector.')
     out = []
