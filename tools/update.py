@@ -108,9 +108,8 @@ def read_cyberaltura(url, shown_url=None):
     plain = text(page)
     title = re.search(r'\d{2}-\d{2}-\d{4} al \d{2}-\d{2}-\d{4}\s+(.+?)\s+(Finalizado|En curso|Provisional|Clasificaci)', plain)
     upd = re.search(r'Publicado el ([\d/]+) a las ([\d:]+)', plain)
-    cls = re.search(r'<option[^>]*selected[^>]*>([^<]+)</option>\s*</select>\s*</div>\s*</div>', page)
     label = 'Optimist'
-    opts = [text(o) for o in re.findall(r'<option value="[A-Z0-9 _-]+"[^>]*>([^<]+)</option>', page)]
+    opts = [text(o) for o in re.findall(r'''<option value=['"][A-Z0-9 _-]+['"][^>]*>([^<]+)</option>''', page)]
     if opts:
         label = opts[0].title()
     table = re.search(r'<table\b[\s\S]*?</table>', page)
@@ -128,8 +127,8 @@ def read_cyberaltura(url, shown_url=None):
         tds = re.findall(r'<td\b([^>]*)>([\s\S]*?)</td>', tr)
         if len(tds) < len(head):
             continue
-        g = re.search(r'gr-dot"\s+data-g="(\d+)"\s+title="([^"]*)"', tds[0][1])
-        sail = re.search(r'data-ord="([^"]*)"\s+data-patron="([^"]*)"', tr)
+        g = re.search(r'''gr-dot['"]\s+data-g=['"](\d+)['"]\s+title=['"]([^'"]*)['"]''', tds[0][1])
+        sail = re.search(r'''data-ord=['"]([^'"]*)['"]\s+data-patron=(?:'([^']*)'|"([^"]*)")''', tr)
         races, codes, struck = [], {}, []
         for k, (attr, cell) in enumerate(tds[first:i_tot]):
             v = text(re.sub(r'<span[^>]*sc-gp[^>]*></span>', '', cell))
@@ -149,7 +148,7 @@ def read_cyberaltura(url, shown_url=None):
             gnames[gi] = gn
         rows.append({
             'sail': html.unescape(sail.group(1)) if sail else '',
-            'name': html.unescape(sail.group(2)) if sail else '',
+            'name': html.unescape(sail.group(2) or sail.group(3) or '') if sail else '',
             'team': text(tds[i_boat][1]) if i_boat is not None else '',
             'club': text(tds[i_club][1]) if i_club is not None else '',
             'cat': norm_cat(text(tds[i_cat][1])) if i_cat is not None else '',
