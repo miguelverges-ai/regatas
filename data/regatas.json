@@ -1,5 +1,5 @@
 {
- "read_at": "04/12/2026 23:50",
+ "read_at": "04/12/2026 23:52",
  "regatas": [
   {
    "name": "Campeonato Baleares -Finales Escolares 2026/2027",
@@ -62,7 +62,7 @@
      "sailors": 111,
      "races": 5,
      "discards": 1,
-     "warn": true,
+     "warn": false,
      "combined": false,
      "updated": ""
     },
@@ -91,7 +91,7 @@
      "sailors": 113,
      "races": 6,
      "discards": 1,
-     "warn": true,
+     "warn": false,
      "combined": false,
      "updated": ""
     }
