@@ -71,7 +71,12 @@ def fleet_label(code):
 
 
 def read_event(url):
+    if 'cyberaltura.org' in url:
+        return read_cyberaltura(url)
     page = get(url)
+    ifr = re.search(r'<iframe[^>]+src="([^"]*cyberaltura\.org[^"]*)"', page)
+    if ifr:  # webs de club que incrustan la clasificación de cyberaltura (p. ej. Trofeo Ciutat de Palma)
+        return read_cyberaltura(html.unescape(ifr.group(1)), url)
     title = text((re.search(r'<h1[^>]*>([\s\S]*?)</h1>', page) or [None, ''])[1])
     title = re.sub(r'^Events?\s+', '', title)
     plain = html.unescape(re.sub(r'<[^>]+>', ' ', page))
@@ -97,6 +102,65 @@ def read_event(url):
     return {'url': url, 'title': title, 'updated': upd.group(1) if upd else '', 'fleets': fleets}
 
 
+def read_cyberaltura(url, shown_url=None):
+    url = re.sub(r'([?&])ln=\w+', r'\1ln=sp', url) if 'ln=' in url else url + ('&' if '?' in url else '?') + 'ln=sp'
+    page = get(url)
+    plain = text(page)
+    title = re.search(r'\d{2}-\d{2}-\d{4} al \d{2}-\d{2}-\d{4}\s+(.+?)\s+(Finalizado|En curso|Provisional|Clasificaci)', plain)
+    upd = re.search(r'Publicado el ([\d/]+) a las ([\d:]+)', plain)
+    cls = re.search(r'<option[^>]*selected[^>]*>([^<]+)</option>\s*</select>\s*</div>\s*</div>', page)
+    label = 'Optimist'
+    opts = [text(o) for o in re.findall(r'<option value="[A-Z0-9 _-]+"[^>]*>([^<]+)</option>', page)]
+    if opts:
+        label = opts[0].title()
+    table = re.search(r'<table\b[\s\S]*?</table>', page)
+    if not table:
+        raise RuntimeError('No encuentro la tabla de resultados en %s' % url)
+    t = table.group(0)
+    head = [text(h).upper() for h in re.findall(r'<th\b[^>]*>([\s\S]*?)</th>', t)]
+    ix = lambda name: next((i for i, h in enumerate(head) if h.startswith(name)), None)
+    i_boat, i_club, i_cat, i_tot, i_net = ix('BARCO'), ix('CLUB'), ix('DIVISI'), ix('TOTAL'), ix('NETO')
+    first = (ix('DIVISI') if ix('DIVISI') is not None else ix('CLUB')) + 1
+    race_names = head[first:i_tot]
+    rows, gnames = [], {}
+    body = t.split('<tbody', 1)[-1]
+    for tr in re.split(r'<tr\b[^>]*>', body)[1:]:
+        tds = re.findall(r'<td\b([^>]*)>([\s\S]*?)</td>', tr)
+        if len(tds) < len(head):
+            continue
+        g = re.search(r'gr-dot"\s+data-g="(\d+)"\s+title="([^"]*)"', tds[0][1])
+        sail = re.search(r'data-ord="([^"]*)"\s+data-patron="([^"]*)"', tr)
+        races, codes, struck = [], {}, []
+        for k, (attr, cell) in enumerate(tds[first:i_tot]):
+            v = text(re.sub(r'<span[^>]*sc-gp[^>]*></span>', '', cell))
+            m = re.match(r'^\(?(\d+(?:[.,]\d+)?)\)?\s*([A-Z]{2,4})?', v)
+            struck.append('descartada' in attr)
+            if m:
+                n = m.group(1).replace(',', '.')
+                races.append(float(n) if '.' in n else int(n))
+                if m.group(2):
+                    codes[str(k)] = m.group(2)
+            else:  # su flota no corrió esa prueba
+                races.append(0)
+                codes[str(k)] = '–'
+        num = lambda c: (lambda v: float(v) if '.' in v else int(v))(text(c).replace(',', '.').split()[0])
+        gi, gn = (int(g.group(1)), html.unescape(g.group(2))) if g else (0, '')
+        if gi:
+            gnames[gi] = gn
+        rows.append({
+            'sail': html.unescape(sail.group(1)) if sail else '',
+            'name': html.unescape(sail.group(2)) if sail else '',
+            'team': text(tds[i_boat][1]) if i_boat is not None else '',
+            'club': text(tds[i_club][1]) if i_club is not None else '',
+            'cat': norm_cat(text(tds[i_cat][1])) if i_cat is not None else '',
+            'races': races, 'codes': codes, 'struck': struck,
+            'total': num(tds[i_tot][1]), 'net': num(tds[i_net][1]), 'group': gi, 'group_name': gn,
+        })
+    fleet = {'rows': rows, 'race_names': race_names, 'label': label, 'pdf': ''}
+    return {'url': shown_url or url, 'title': title.group(1) if title else label,
+            'updated': (upd.group(1) + ' ' + upd.group(2)) if upd else '', 'fleets': [fleet] if rows else []}
+
+
 def surname_first(n):
     t = n.split()
     for i in range(len(t)):
@@ -111,6 +175,7 @@ def norm_cat(c):
     c = c.replace(' ', '')
     m = re.match(r'^(.*?)([MW]?)$', c)
     base, g = m.group(1), m.group(2)
+    base = re.sub(r'^SUB', 'Sub', base)
     return CFG.get('cat_alias', {}).get(base, base) + g
 
 
@@ -196,10 +261,10 @@ def worst(races, d, fx=()):
     return set(sorted((i for i in range(len(races)) if i not in fx), key=lambda i: (-races[i], i))[:d])
 
 
-def rank_key(races, d, fx=()):
+def rank_key(races, d, fx=(), group=0):
     drop = worst(races, d, fx)
     kept = sorted(v for i, v in enumerate(races) if i not in drop)
-    return (sum(kept), kept, races[-1])
+    return (group, sum(kept), kept, races[-1])
 
 
 def sail_key(s):
@@ -241,10 +306,10 @@ def combine(events, label):
         first = next(people[k][id(f)] for _, f in parts if id(f) in people[k])
         rows.append({**last, 'cat': first['cat'], 'races': races, 'codes': codes, 'total': sum(races)})
     for r in rows:
-        r['net'] = rank_key(r['races'], disc, fixed(r['codes']))[0]
+        r['net'] = rank_key(r['races'], disc, fixed(r['codes']))[1]
         r['net'] = int(r['net']) if float(r['net']).is_integer() else round(r['net'], 2)
         r['total'] = int(r['total']) if float(r['total']).is_integer() else round(r['total'], 2)
-    rows.sort(key=lambda r: rank_key(r['races'], disc, fixed(r['codes'])))
+    rows.sort(key=lambda r: rank_key(r['races'], disc, fixed(r['codes']), r.get('group', 0)))
     names = []
     for i, (ev, f) in enumerate(parts):
         names += ['R%d·%s' % (i + 1, x) for x in f['race_names']]
@@ -260,10 +325,10 @@ def check(rows, d):
     bad = 0
     for r in rows:
         tot = sum(r['races'])
-        net = rank_key(r['races'], d, fixed(r['codes']))[0]
+        net = rank_key(r['races'], d, fixed(r['codes']))[1]
         if abs(tot - (r['total'] or 0)) > 0.01 or abs(net - (r['net'] or 0)) > 0.01:
             bad += 1
-    keys = [rank_key(r['races'], d, fixed(r['codes'])) for r in rows]
+    keys = [rank_key(r['races'], d, fixed(r['codes']), r.get('group', 0)) for r in rows]
     out = sum(1 for i in range(len(keys) - 1) if keys[i] > keys[i + 1])
     return bad, out
 
@@ -283,8 +348,10 @@ def build_page(reg, fleet, events, combined, many_fleets):
     cfg_rows = []
     for r in rows:
         row = [r['sail'], r['name'], r['club'], r['team'], r['cat'], [num(v) for v in r['races']], num(r['total']), num(r['net'])]
-        if r['codes']:
+        if r['codes'] or r.get('group'):
             row.append(r['codes'])
+        if r.get('group'):
+            row += [r['group'], r.get('group_name', '')]
         cfg_rows.append(row)
     titles = ' + '.join(ev['title'] for ev in events)
     upd = ', '.join(ev['updated'] for ev in events if ev['updated'])
