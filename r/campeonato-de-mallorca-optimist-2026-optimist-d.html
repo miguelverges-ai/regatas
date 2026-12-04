@@ -327,6 +327,7 @@ h1 {
 @media (prefers-reduced-motion: no-preference) {
   .seg button, .btn { transition: background-color .12s ease; }
 }
+.gname { font-weight: 600; color: var(--ink); }
 .ct, .cc.hq, .cl-head span:nth-last-child(2) { visibility: hidden; }
 </style>
 
@@ -437,7 +438,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 00:00.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 00:04.</p>
 </div>
 
 <script>
@@ -475,6 +476,8 @@ h1 {
     p: d[5], total: d[6], net: d[7], codes: d[8] || {},
     // DNE y DGM no se pueden descartar (RRS 90.3(b) y A5)
     fx: Object.keys(d[8] || {}).filter(k => NOEXC.indexOf(d[8][k]) >= 0).map(Number),
+    // flota final (Oro = 1, Plata = 2...): en series con finales, el orden va primero por flota
+    grp: d[9] || 0, gname: d[10] || '',
     c27: splitCat(CAT27[d[0]])[0],
     g27: splitCat(CAT27[d[0]])[1],
     mean: d[5].reduce((a, b) => a + b, 0) / d[5].length,
@@ -484,6 +487,7 @@ h1 {
 
   const r6 = v => Math.round(v * 1e6) / 1e6;
   function cmp(a, b) {
+    if (a.r.grp !== b.r.grp) return a.r.grp - b.r.grp;
     if (a.net !== b.net) return a.net - b.net;
     for (let k = 0; k < a.kept.length; k++) {
       if (a.kept[k] !== b.kept[k]) return a.kept[k] - b.kept[k];
@@ -492,7 +496,7 @@ h1 {
     return a.r.i - b.r.i;
   }
   function same(a, b) {
-    return a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
+    return a.r.grp === b.r.grp && a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
   }
   // suma y descarta los D peores resultados de sc
   function tally(sc, D, fx) {
@@ -653,7 +657,7 @@ h1 {
     return '<article class="row' + (x.pos <= 3 ? ' top' : '') + (r.club === HOME ? ' cg' : '') + '">' +
       '<div class="pos"><b>' + x.pos + '</b>' + mv + (showF ? '<span class="fp" title="Puesto dentro del filtro">#' + x.fpos + '</span>' : '') + '</div>' +
       '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Clasificado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Clasificado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
-      '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span><span>' + (r.cat || 'Sin categoría') + '</span>' +
+      '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span>' + (r.gname ? '<span class="gname">Flota ' + esc(r.gname) + '</span>' : '') + '<span>' + (r.cat || 'Sin categoría') + '</span>' +
       (CFG.SHOW_ROW_CAT && r.c27 ? '<span class="c27" title="' + CFG.ROWTITLE + '">' + CFG.ROWLBL + r.c27 + r.g27 + '</span>' : '') +
       (x.q ? '<span class="qc">' + x.gr + 'º ' + x.grp + '</span>' : '') +
       '</div></div>' +
@@ -703,7 +707,7 @@ h1 {
         ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la clasificación actual.</span>' +
         '<button type="button" class="link" data-noproj="1">Quitar proyección</button>';
     } else if (nd === OFFICIAL) {
-      const ok = res.filter(x => x.net === x.r.net && x.pos === x.r.i + 1).length;
+      const ok = res.filter((x, i) => x.net === x.r.net && (x.pos === x.r.i + 1 || (i > 0 && same(res[i - 1], x)))).length;  // un empate exacto cuenta como coincidencia
       $('status').innerHTML = ok === res.length
         ? '<span class="ok">✓ Coincide con la clasificación oficial: ' + ok + ' de ' + res.length + ' puestos y puntuaciones netas.</span>'
         : '<span class="warn">' + (res.length - ok) + ' de ' + res.length + ' filas no coinciden con la clasificación oficial.</span>';
