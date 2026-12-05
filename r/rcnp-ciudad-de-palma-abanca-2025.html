@@ -467,7 +467,7 @@ h1 {
       <li><a href="https://www.trofeociutatdepalma.com/resultados.php" target="_blank" rel="noopener noreferrer"><b>74 Trofeo Ciutat de Palma - 2025</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: 74 Trofeo Ciutat de Palma - 2025. Actualización de la web: 07/12/2025 18:00. 7 pruebas, 1 descarte. Leído el 05/12/2026 11:31.</p>
+  <p class="src">Datos: 74 Trofeo Ciutat de Palma - 2025. Actualización de la web: 07/12/2025 18:00. 7 pruebas, 1 descarte. Leído el 05/12/2026 11:33.</p>
 </div>
 
 <script>
@@ -1242,6 +1242,14 @@ h1 {
   $('rows').addEventListener('keydown', e => {
     const cell = e.target.closest && e.target.closest('.c.pj');
     if (cell && e.target === cell && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEditor(cell); }
+  });
+  // tocar fuera de la casilla también cierra la edición y recalcula
+  document.addEventListener('pointerdown', e => {
+    if (!editing || editing.contains(e.target)) return;
+    const cell = editing, input = cell.querySelector('input');
+    editing = null;
+    if (input) commit(cell, input);
+    setTimeout(() => { if (!editing) render(); }, 0);
   });
   $('pclear').addEventListener('click', () => {
     const n = nOV(NR + 3);

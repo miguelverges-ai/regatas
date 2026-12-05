@@ -463,7 +463,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:31.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:33.</p>
 </div>
 
 <script>
@@ -889,6 +889,14 @@ h1 {
   $('rows').addEventListener('keydown', e => {
     const cell = e.target.closest && e.target.closest('.c.pj');
     if (cell && e.target === cell && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEditor(cell); }
+  });
+  // tocar fuera de la casilla también cierra la edición y recalcula
+  document.addEventListener('pointerdown', e => {
+    if (!editing || editing.contains(e.target)) return;
+    const cell = editing, input = cell.querySelector('input');
+    editing = null;
+    if (input) commit(cell, input);
+    setTimeout(() => { if (!editing) render(); }, 0);
   });
   $('pclear').addEventListener('click', () => {
     const n = nOV(NR + 3);
