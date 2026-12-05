@@ -1,0 +1,1371 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+</style></head><body>
+<link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0F58BF"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png"><title>RCNP- Ciudad de Palma ABANCA 2025</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  /* Layout: sticky discard selector, three leader cards, then a scoresheet with one row per sailor and heat-coloured race cells */
+  --bg: #F1F5F8;
+  --surface: #FFFFFF;
+  --ink: #0E2231;
+  --muted: #566B7A;
+  --line: #D7E0E7;
+  --line-strong: #B4C2CD;
+  --accent: #0F58BF;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E3EEFC;
+  --up: #117A49;
+  --down: #B3261E;
+  --warn: #9A5B00;
+  --club: #D9480F;
+  --club-bg: #FFE8D6;
+  --f-head: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1721; --surface: #112230; --ink: #E5EDF3; --muted: #92A5B4;
+    --line: #223647; --line-strong: #3A5268; --accent: #5DA5F7; --accent-ink: #06131F;
+    --accent-soft: #15304B; --up: #4CC38A; --down: #F28B82; --warn: #F2B35E; --club: #FF9B5E; --club-bg: #3D2412; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1721; --surface: #112230; --ink: #E5EDF3; --muted: #92A5B4;
+  --line: #223647; --line-strong: #3A5268; --accent: #5DA5F7; --accent-ink: #06131F;
+  --accent-soft: #15304B; --up: #4CC38A; --down: #F28B82; --warn: #F2B35E; --club: #FF9B5E; --club-bg: #3D2412; color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+.app { max-width: 1480px; margin-inline: auto; }
+.app.wide { max-width: 1480px; }
+.sheet.projecting { --cw: 40px; }
+@media (min-width: 1300px) { .sheet { --cw: 52px; } .sheet.projecting { --cw: 46px; } }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.eyebrow {
+  margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted);
+}
+h1 {
+  margin: 6px 0 4px; font-family: var(--f-head); font-weight: 800;
+  font-size: clamp(26px, 5vw, 40px); line-height: 1.05; text-wrap: balance;
+}
+.sub { margin: 0; color: var(--muted); }
+
+/* discard selector */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  margin-top: 18px; padding-block: 10px; background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.bar-t { display: block; font-family: var(--f-head); font-weight: 700; font-size: 16px; line-height: 1.1; }
+.bar-h { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.seg {
+  display: inline-flex; overflow: hidden; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 10px;
+}
+.seg button {
+  width: 42px; height: 42px; border: 0; background: transparent; cursor: pointer;
+  font-family: var(--f-mono); font-size: 16px; font-weight: 600;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { background: var(--accent-soft); }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+
+.pdw { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.pdw[hidden] { display: none; }
+.pdw select { height: 42px; padding: 0 8px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); }
+.proj { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+#pseg button { width: auto; min-width: 42px; padding: 0 12px; }
+.phint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12.5px; max-width: 80ch; }
+.status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  margin: 12px 0 0; font-size: 14px;
+}
+.ok { color: var(--up); font-weight: 600; }
+.warn { color: var(--down); font-weight: 600; }
+.link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+
+/* top de clubes */
+.clubs { margin-top: 16px; padding: 12px 14px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.clubs-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.clubs h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
+.clubs-hd p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.ctog { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.ctog::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); margin: -4px 2px 0 2px; transition: transform .15s; }
+.ctog .sh { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.clubs.closed .ctog::before { transform: rotate(-45deg); margin-top: 0; }
+.clubs.closed { padding-bottom: 12px; }
+.clubs.closed > :not(.clubs-hd), .clubs.closed #cseg, .clubs.closed #clsub { display: none !important; }
+.clubs .seg button { width: auto; height: 34px; padding: 0 12px; font-family: var(--f-body); font-size: 13px; font-weight: 600; }
+.cl-head, .cl { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--ng, 5), 58px) 62px 46px; column-gap: 8px; align-items: center; }
+.cl-head { margin-top: 10px; padding: 6px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
+.cl-head span:nth-child(2) { text-align: left; }
+.cl { width: 100%; padding: 9px 6px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+#clist .cl:first-child { border-top: 0; }
+.cl:hover { background: var(--accent-soft); }
+.cl.cg { background: var(--club-bg); box-shadow: inset 4px 0 0 var(--club); }
+.cl.cg .cnm { color: var(--club); }
+.cl.on { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rk { font-family: var(--f-head); font-weight: 800; font-size: 17px; color: var(--accent); text-align: center; }
+.cn { min-width: 0; }
+.cnm { display: block; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+.cb { display: block; height: 6px; margin-top: 5px; }
+.cb i { display: block; height: 100%; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.cb u { display: block; height: 100%; background: var(--up); text-decoration: none; }
+.cells, .cs { display: contents; }
+.cc { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.cc b { font-weight: 600; }
+.cc small { font-size: 11px; }
+.cc.hq b { color: var(--up); }
+.cc[data-g] { cursor: pointer; border-radius: 6px; }
+.cc[data-g]:hover { background: var(--accent-soft); }
+.cc.on { outline: 2px solid var(--accent); outline-offset: 1px; background: var(--accent-soft); }
+.chb { padding: 3px 0; border: 0; border-radius: 6px; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.chb:hover { background: var(--accent-soft); }
+.chb.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.cc::before { display: none; content: attr(data-l); font-family: var(--f-body); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ct { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--up); }
+.creg { text-align: center; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); }
+.lb { display: none; }
+#cmore { display: block; margin: 4px auto 6px; padding: 8px 12px; }
+
+/* filters */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.filters input, .filters select {
+  height: 40px; padding: 0 10px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 8px; min-width: 0;
+}
+#q { flex: 1 1 220px; }
+.filters select { flex: 1 1 140px; max-width: 100%; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 14px; }
+.count { color: var(--muted); font-size: 13px; }
+.tools-r { display: flex; gap: 14px; align-items: center; }
+.btn {
+  height: 36px; padding: 0 14px; background: transparent; cursor: pointer;
+  border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); font-weight: 600;
+}
+.btn:hover { background: var(--accent-soft); }
+#copyfb { margin-top: 8px; }
+#copyfb p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+#copybox {
+  width: 100%; box-sizing: border-box; padding: 8px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 8px; font-family: var(--f-mono); font-size: 12px;
+}
+
+/* scoresheet */
+.sheet { margin-top: 8px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.hd, .row {
+  display: grid; grid-template-columns: 76px minmax(180px, 1fr) calc(var(--nc, 7) * (var(--cw, 46px) + 6px) - 6px) 112px 58px 62px 62px;
+  column-gap: 14px; align-items: center; padding: 10px 14px;
+}
+.hd {
+  background: var(--bg); border-bottom: 1px solid var(--line); color: var(--muted);
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+}
+.hd .rc { display: grid; grid-template-columns: repeat(var(--nc, 7), var(--cw, 46px)); gap: 6px; text-align: center; }
+.hd .r { text-align: right; }
+.row + .row { border-top: 1px solid var(--line); }
+.row.cg { background: var(--club-bg); box-shadow: inset 5px 0 0 var(--club); }
+.row.cg .meta .club { color: var(--club); font-weight: 600; }
+.meta .c27 { font-family: var(--f-mono); font-size: 11.5px; }
+.fp {
+  align-self: flex-start; padding: 1px 6px; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+  font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.reg { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.spark { display: block; width: 112px; height: 30px; overflow: visible; }
+.spark .mean { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.spark .ln { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; opacity: .75; }
+.spark .pt { fill: var(--ink); stroke: var(--ink); stroke-width: 1; }
+.spark .pt.d { fill: var(--surface); }
+.rl { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.rl.e { color: var(--up); }
+.rl.v { color: var(--warn); }
+.rl.i { color: var(--down); }
+.rl small { font-weight: 500; color: var(--muted); }
+.pos { display: flex; flex-direction: column; gap: 3px; }
+.pos b { font-family: var(--f-head); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
+.row.top .pos b { color: var(--accent); }
+.mv { font-family: var(--f-mono); font-size: 11px; font-weight: 600; line-height: 1; }
+.mv.up { color: var(--up); }
+.mv.down { color: var(--down); }
+.nm { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.sn { font-weight: 600; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.sail { font-family: var(--f-mono); }
+.fr { color: var(--accent); font-weight: 600; }
+.races { display: grid; grid-template-columns: repeat(var(--nc, 7), var(--cw, 46px)); gap: 6px; }
+.c {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 36px; border-radius: 6px; line-height: 1.1;
+  background: color-mix(in srgb, var(--accent) var(--h), var(--surface));
+  font-family: var(--f-mono); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.c::before { display: none; content: attr(data-r); margin-bottom: 3px; font-family: var(--f-body); font-size: 9px; font-weight: 500; letter-spacing: .06em; color: var(--muted); line-height: 1; }
+.c .cd { margin-top: 1px; font-style: normal; font-size: 8px; font-weight: 600; letter-spacing: .05em; line-height: 1; opacity: .85; }
+.c.pj { background: var(--accent-soft); border: 1px dashed var(--accent); color: var(--accent); font-style: italic; font-size: 11px; font-weight: 600; }
+.c.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
+.c.pj.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
+.c.pj { cursor: pointer; }
+.c.pj:hover, .c.pj:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.c.pj.ed { background: var(--surface); border: 2px solid var(--accent); color: var(--ink); font-style: normal; font-size: 13px; }
+.c.pj.ed.d { border-style: dashed; color: var(--muted); }
+.c.pj input { width: 100%; height: 100%; min-height: 30px; box-sizing: border-box; padding: 0 2px; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); font: 600 14px var(--f-mono); text-align: center; }
+.c.pj input.bad { outline: 2px solid var(--down); }
+.c.pj input::placeholder { color: var(--muted); font-style: italic; font-weight: 400; }
+.pedit { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+.pedit b { color: var(--ink); }
+.sc { display: contents; }
+.tot, .net { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.tot { color: var(--muted); font-size: 14px; }
+.avg { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: var(--accent); }
+.net { font-size: 18px; font-weight: 600; }
+.lbl { display: none; }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+.qrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.qleg { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.qleg b { color: var(--ink); font-weight: 600; }
+.qonly { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); font-weight: 500; }
+.qonly input { width: 16px; height: 16px; accent-color: var(--up); }
+.qi { display: inline-flex; vertical-align: -3px; color: var(--up); }
+.nm .qi { margin-right: 5px; }
+.qc { color: var(--up); font-weight: 600; }
+.links { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.links h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
+.links p { margin: 3px 0 10px; color: var(--muted); font-size: 12.5px; }
+.links ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.links a { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); text-decoration: none; }
+.links a:hover { border-color: var(--accent); }
+.links a b { color: var(--accent); font-size: 14.5px; }
+.links a b::after { content: " ↗"; }
+.links a span { font-size: 12px; color: var(--muted); }
+.notes { max-width: 70ch; margin: 24px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.notes li + li { margin-top: 6px; }
+.src { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); }
+
+@media (max-width: 819px) {
+  .hd { display: none; }
+  .cl-head { display: none; }
+  .cl { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-areas: "rk cn cs" "cells cells cells"; gap: 8px 8px; padding: 10px 4px; }
+  .rk { grid-area: rk; align-self: start; font-size: 16px; }
+  .cn { grid-area: cn; }
+  .cs { grid-area: cs; display: flex; gap: 12px; align-items: flex-start; }
+  .ct, .creg { display: flex; flex-direction: column; align-items: flex-end; font-size: 15px; }
+  .lb { display: block; font-family: var(--f-body); font-size: 9px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .cells { grid-area: cells; display: grid; grid-template-columns: repeat(var(--ng, 5), minmax(0, 1fr)); gap: 4px; }
+  .cc { display: block; padding: 4px 0; border-radius: 6px; background: var(--bg); }
+  .cc::before { display: block; }
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas: "pos id sc" "races races races" "reg reg reg";
+    gap: 10px 10px; padding: 12px;
+  }
+  .pos { grid-area: pos; }
+  .id { grid-area: id; min-width: 0; }
+  .reg { grid-area: reg; flex-direction: row; align-items: center; gap: 10px; }
+  .sc { grid-area: sc; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .net { order: -1; font-size: 22px; }
+  .lbl { display: inline; margin-right: 6px; font-family: var(--f-body); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+  .races { grid-area: races; grid-template-columns: repeat(var(--ncm, var(--nc, 7)), minmax(0, 1fr)); gap: 5px; }
+  .c { height: auto; min-height: 46px; padding: 4px 0; }
+  .c::before { display: block; }
+}
+/* PC con más pruebas de las que caben en una línea: misma tarjeta que en el móvil */
+.sheet.stack .hd { display: none; }
+.sheet.stack .row { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "pos id sc" "races races races" "reg reg reg"; gap: 10px 14px; padding: 12px 16px; }
+.sheet.stack .pos { grid-area: pos; }
+.sheet.stack .id { grid-area: id; min-width: 0; }
+.sheet.stack .reg { grid-area: reg; flex-direction: row; align-items: center; gap: 10px; }
+.sheet.stack .sc { grid-area: sc; display: flex; flex-direction: row; align-items: baseline; gap: 18px; }
+.sheet.stack .lbl { display: inline; margin-right: 6px; font-family: var(--f-body); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.sheet.stack .races { grid-area: races; grid-template-columns: repeat(var(--nc, 7), minmax(0, 1fr)); gap: 6px; }
+.sheet.stack .c { height: auto; min-height: 46px; padding: 4px 0; }
+.sheet.stack .c::before { display: block; }
+@media (max-width: 560px) {
+  body { font-size: 13px; padding-block: 12px 32px; }
+  .eyebrow { font-size: 10px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .sub { font-size: 12px; }
+  .bar { margin-top: 10px; padding-block: 6px; }
+  .bar-in { gap: 6px 12px; }
+  .bar-t { font-size: 14px; }
+  .bar-h { font-size: 11px; margin-top: 1px; }
+  .seg button { width: 34px; height: 34px; font-size: 14px; }
+  #pseg button { min-width: 34px; padding: 0 10px; }
+  .pdw select { height: 34px; font-size: 13px; }
+  .pdw { font-size: 11.5px; }
+  .phint { font-size: 11.5px; }
+  .c.pj { font-size: 9.5px; }
+  .status { font-size: 12px; margin-top: 8px; gap: 4px 10px; }
+  .clubs { margin-top: 10px; padding: 10px 10px 4px; border-radius: 10px; }
+  .clubs h2 { font-size: 14px; }
+  .clubs-hd p { font-size: 11.5px; }
+  .clubs .seg button { height: 30px; padding: 0 10px; font-size: 12px; }
+  .cnm { font-size: 13px; }
+  .cc { font-size: 12px; }
+  .filters { margin-top: 12px; gap: 6px; }
+  .filters input, .filters select { height: 34px; font-size: 16px; padding: 0 8px; }
+  .tools { margin-top: 8px; }
+  .count { font-size: 11.5px; }
+  .btn { height: 28px; padding: 0 10px; font-size: 12px; }
+  .sheet { border-radius: 10px; }
+  .row { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 6px 8px; padding: 8px 10px; }
+  .fp { font-size: 9.5px; padding: 0 5px; }
+  .spark { width: 100px; height: 24px; }
+  .rl { font-size: 10.5px; }
+  .pos b { font-size: 16px; }
+  .mv { font-size: 9.5px; }
+  .nm { font-size: 12.5px; }
+  .meta { font-size: 10.5px; gap: 1px 8px; margin-top: 2px; }
+  .net { font-size: 17px; }
+  .tot { font-size: 11px; }
+  .avg { font-size: 11px; }
+  .lbl { font-size: 8.5px; }
+  .races { gap: 3px; }
+  .c { min-height: 34px; padding: 3px 0; border-radius: 5px; font-size: 11.5px; }
+  .c::before { font-size: 7.5px; margin-bottom: 2px; }
+  .c .cd { font-size: 7px; }
+  .notes { font-size: 11.5px; margin-top: 16px; }
+  .qrow { font-size: 11.5px; }
+  .src { font-size: 10.5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seg button, .btn { transition: background-color .12s ease; }
+}
+.gname { font-weight: 600; color: var(--ink); }
+</style>
+
+<div class="app" id="app">
+  <header>
+    <a class="back" href="../">← Todas las regatas</a>
+    <p class="eyebrow">Federación Balear de Vela · actualizado 07/12/2025 18:00</p>
+    <h1>RCNP- Ciudad de Palma ABANCA 2025</h1>
+    <p class="sub">Optimist · 362 regatistas · 7 pruebas</p>
+  </header>
+
+  <div class="bar">
+    <div class="bar-in">
+      <div>
+        <span class="bar-t" id="seglabel">Descartes</span>
+        <span class="bar-h" id="hint"></span>
+      </div>
+      <div class="seg" id="seg" role="radiogroup" aria-labelledby="seglabel">
+        <button type="button" role="radio" data-n="0" aria-label="0 descartes">0</button>
+        <button type="button" role="radio" data-n="1" aria-label="1 descarte">1</button>
+        <button type="button" role="radio" data-n="2" aria-label="2 descartes">2</button>
+        <button type="button" role="radio" data-n="3" aria-label="3 descartes">3</button>
+        <button type="button" role="radio" data-n="4" aria-label="4 descartes">4</button>
+        <button type="button" role="radio" data-n="5" aria-label="5 descartes">5</button>
+        <button type="button" role="radio" data-n="6" aria-label="6 descartes">6</button>
+      </div>
+      <label class="pdw" id="pdwrap" for="pd" hidden><span>Descartes proyección</span><select id="pd"></select></label>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <div class="proj">
+    <span class="bar-t" id="plabel">Proyección</span>
+    <div class="seg" id="pseg" role="radiogroup" aria-labelledby="plabel">
+      <button type="button" role="radio" data-k="0" aria-label="Sin regatas proyectadas">Sin</button>
+      <button type="button" role="radio" data-k="1" aria-label="1 regata proyectada">+1</button>
+      <button type="button" role="radio" data-k="2" aria-label="2 regatas proyectadas">+2</button>
+      <button type="button" role="radio" data-k="3" aria-label="3 regatas proyectadas">+3</button>
+    </div>
+    <p class="phint" id="phint"></p>
+    <p class="pedit" id="pedit" hidden><span id="pedtxt"></span><button type="button" class="link" id="pclear">Borrar resultados editados</button></p>
+  </div>
+
+  <div class="qrow">
+    <span class="qleg"><span class="qi" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Premiados: los 3 primeros de cada categoría. <span id="qcount"></span></span>
+    <label class="qonly"><input type="checkbox" id="onlyq"> Solo premiados</label>
+  </div>
+
+  <section class="clubs" id="clubs" aria-labelledby="clt">
+    <div class="clubs-hd">
+      <div>
+        <button type="button" class="ctog" id="ctog" aria-expanded="true" aria-controls="clist"><h2 id="clt">Top de clubes</h2><span class="sh" id="ctogt">Ocultar</span></button>
+        <p id="clsub"></p>
+      </div>
+      <div class="seg" id="cseg" role="radiogroup" aria-label="Ordenar clubes por">
+        <button type="button" role="radio" data-s="q">Premiados</button>
+        <button type="button" role="radio" data-s="n">Regatistas</button>
+      </div>
+    </div>
+    <div class="cl-head" id="clhead">
+      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub16M" title="Filtrar por Sub16M">Sub16M</button><button type="button" class="chb" data-g="Sub16W" title="Filtrar por Sub16W">Sub16W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><span>Prem.</span><span>Reg.</span>
+    </div>
+    <div id="clist"></div>
+    <button type="button" class="link" id="cmore" hidden></button>
+  </section>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Buscar por nombre, club o vela" aria-label="Buscar regatista">
+    <select id="cat" aria-label="Categoría"></select>
+    <select id="club" aria-label="Club"></select>
+    <select id="c27" aria-label="Categoría base"></select>
+    <select id="g27" aria-label="Género "></select>
+  </div>
+
+  <div class="tools">
+    <span class="count" id="count"></span>
+    <span class="tools-r">
+      <button type="button" class="link" id="clear" hidden>Quitar filtros</button>
+      <button type="button" class="btn" id="copy">Copiar tabla</button>
+    </span>
+  </div>
+  <div id="copyfb" hidden>
+    <p>El navegador no permite copiar solo. Selecciona el texto, cópialo con Ctrl+C o Cmd+C y pégalo en Google Sheets.</p>
+    <textarea id="copybox" rows="6" readonly></textarea>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="hd" aria-hidden="true">
+      <span>Pos</span>
+      <span>Regatista</span>
+      <div class="rc" id="rc"></div>
+      <span>Regularidad</span>
+      <span class="r">Total</span>
+      <span class="r">Neto</span>
+      <span class="r">Media</span>
+    </div>
+    <div id="rows"></div>
+  </div>
+
+  <ul class="notes">
+    <li>Resultados a mano: con la proyección activada puedes tocar cualquier prueba proyectada y escribir el resultado real (número o código: DNC, DNS, DNF, RET, UFD, BFD, DSQ, OCS, DNE y RAF valen inscritos + 1). Así puedes simular la clasificación justo al acabar la regata, sin esperar a la publicación oficial. Se guardan solo en este dispositivo y se borran solos cuando la web publica nuevas pruebas.</li>
+    <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
+    <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
+    <li>Las categorías y el género salen de la propia web de la regata.</li>
+    <li>Media es el puesto medio de las pruebas que cuentan: la puntuación neta dividida entre las pruebas que quedan tras los descartes. Cambia con el selector de descartes.</li>
+    <li>Top de clubes: cada fila muestra, por categoría, los premiados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los premiados. Se ordena por premiados o por regatistas, cuenta todos los regatistas y los premiados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella.</li>
+    <li>Premiados: los 3 primeros de cada categoría y género, calculados sobre todos los regatistas con los descartes y la proyección elegidos. La búsqueda y los filtros no cambian quién está en el podio. Es una referencia: los premios oficiales los decide el anuncio de regata.</li>
+    <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
+    <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 363, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 40 puestos, variable de 40 a 76 e irregular de 76 o más. Se calcula con las 7 pruebas, sin quitar descartes.</li>
+    <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 363). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
+  </ul>
+  <section class="links" aria-labelledby="lk">
+    <h2 id="lk">Enlaces de interés</h2>
+    <p>Para validar los datos con las fuentes oficiales.</p>
+    <ul>
+      <li><a href="https://www.trofeociutatdepalma.com/resultados.php?a=2025" target="_blank" rel="noopener noreferrer"><b>74 Trofeo Ciutat de Palma - 2025</b><span>Resultados oficiales</span></a></li>
+    </ul>
+  </section>
+  <p class="src">Datos: 74 Trofeo Ciutat de Palma - 2025. Actualización de la web: 07/12/2025 18:00. 7 pruebas, 1 descarte. Leído el 05/12/2026 16:16.</p>
+</div>
+
+<script>
+(function () {
+  // <logic>
+  const CFG = {"NR":7,"OFFICIAL":1,"HOME":"CN Cala Gamba","QUOTA":{"Sub16M":3,"Sub16W":3,"Sub13M":3,"Sub13W":3,"Sub11M":3,"Sub11W":3},"GROUPS":["Sub16M","Sub16W","Sub13M","Sub13W","Sub11M","Sub11W"],"MERGE":[],"BASES":["Sub16","Sub13","Sub11"],"CATS":["Sub16W","Sub16M","Sub13W","Sub13M","Sub11W","Sub11M",""],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
+  const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
+  const HOME = CFG.HOME;
+  // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
+  const DATA = [
+    ["ESP339","CAPA, Daniel","CN S'ESTANYOL","FIGHTER / GOLD WINDS / MARANELLO","Sub16M",[1,1,1,5,1,4,59],72,13,{},1,"Oro"],
+    ["ESP3488","ROGEL, Izan","RCNT","NAUTIVELA / NOB / JSAIL / MARANELLO / PSI","Sub13M",[1,3,7,4,2,1,35],53,18,{},1,"Oro"],
+    ["SLO487","ZOBEC, Mihael","JK OLIMPIC","","Sub16M",[1,1,5,3,5,10,22],47,25,{},1,"Oro"],
+    ["ESP3533","BASTARD TABOADA, Nicolas","RCMA - RSC","GOLD WINDS TEAM","Sub16M",[3,4,10,20,7,7,2],53,33,{},1,"Oro"],
+    ["POR2","MAGALHAES COSTA, Guilherme","CN CASCAIS","WINNER - MAISON 34","Sub13M",[4,6,2,5,12,5,37],71,34,{},1,"Oro"],
+    ["GBR6681","ROGERS, Jonny","ROYAL LYMINGTON YC","MUSTO / NORTH / GOLS WINDS TEAM / VELOCITY SAILING","Sub16M",[11,7,2,1,45,6,8],80,35,{},1,"Oro"],
+    ["ESP3581","PALOU, Jan","RCN PALMA","","Sub13M",[17,5,13,7,3,20,1],66,46,{},1,"Oro"],
+    ["ESP7","PEÑALVER, María Antonia","CLUB NÁUTICO MAR MENOR","QSPORT","Sub16W",[3,8,6,6,38,18,12],91,53,{},1,"Oro"],
+    ["ESP3583","OOSTERHAVEN, Stijn","CN S'ARENAL","GOLD WINDS TEAM","Sub16M",[2,2,1,1,26,27,64],123,59,{},1,"Oro"],
+    ["ESP3394","LOPEZ CIFUENTES, Antonio","CLUB NÁUTICO MAR MENOR","EVERSIA","Sub16M",[12,17,12,4,4,43,17],109,66,{},1,"Oro"],
+    ["FRA3075","GANIVET, Charles","BN MARE E VELA","8 DAYS a WEEK","Sub16M",[29,2,6,2,58,11,21],129,71,{},1,"Oro"],
+    ["ESP3426","BENITEZ CASARES, Jorge","RCN PTO POLLENÇA","541 TOP","Sub16M",[3,3,2,4,52,77,7],148,71,{},1,"Oro"],
+    ["ESP110","SAEZ GONZALEZ, Ivan","REAL CLUB NÁUTICO TORREVIEJA","SAILING CUAK","Sub16M",[11,10,8,13,16,13,65],136,71,{},1,"Oro"],
+    ["ESP3584","GONZÁLEZ MORALES, Hugo","REAL CLUB REGATAS ALICANTE","","Sub16M",[10,2,1,1,31,30,70],145,75,{},1,"Oro"],
+    ["ESP3575","ALONSO BLANCO, Leo","CLUB NÀUTIC EL BALÍS","NAAIX TEAM / SOLARAY","Sub16M",[15,4,12,3,19,22,78],153,75,{},1,"Oro"],
+    ["ESP3540","GARRIDO CHAFER, Lucas","CLUB NÀUTIC ARENYS DE MAR","","Sub16M",[22,16,17,16,25,2,5],103,78,{},1,"Oro"],
+    ["ESP3586","NUESCHEN BARDAVIO, Luca","CN S'ARENAL","GOLD WINDS TEAM","Sub16M",[4,5,3,3,6,60,69],150,81,{},1,"Oro"],
+    ["ESP3510","BURGUES, Pedro","RCN PALMA","","Sub16M",[5,10,12,34,8,55,14],138,83,{},1,"Oro"],
+    ["POR2828","MOREIRA, Antonio","CV ALTÁNTICO","541 TOP COACH","Sub16M",[22,5,4,7,18,29,53],138,85,{},1,"Oro"],
+    ["IRL1674","DONAGH, Maeve","RSGYC","","Sub16W",[7,12,19,11,17,19,38],123,85,{},1,"Oro"],
+    ["ESP3626","ECHAVARRI CASTANEDO, Miguel","REAL CLUB MARÍTIMO DE SANTANDER","GOLD WINDS TEAM","Sub13M",[7,23,7,14,34,33,3],121,87,{},1,"Oro"],
+    ["ESP3585","NAVARRO AVILA, Nicolás","REAL CLUB REGATAS ALICANTE","","Sub13M",[56,15,19,15,11,14,15],145,89,{},1,"Oro"],
+    ["POR2804","FIRMEZA, Pedro","CV DA COSTA NOVA","","Sub16M",[5,7,10,31,9,28,36],126,90,{},1,"Oro"],
+    ["ESP3621","BELSO CERVANTES, Valentina","REAL CLUB NÁUTICO TORREVIEJA","","Sub16W",[11,6,17,16,36,9,60],155,95,{},1,"Oro"],
+    ["ESP3572","WANG YOUJI, Alexandra","CLUB NÁUTICO JAVEA","","Sub13W",[10,16,15,20,24,25,10],120,95,{},1,"Oro"],
+    ["ESP3593","ALVAREZ BERMUDEZ, Angel","CN S'ARENAL","","Sub16M",[8,13,3,17,20,45,39],145,100,{},1,"Oro"],
+    ["ESP3590","GOMEZ BARNUEVO, Jorge","CLUB NÁUTICO SANTA POLA","","Sub16M",[5,20,17,19,15,24,57],157,100,{},1,"Oro"],
+    ["ESP3588","RODRIGUEZ, Adrian","CMSAP - C'AN PASTILLA","","Sub16M",[33,2,3,8,49,52,16],163,111,{},1,"Oro"],
+    ["ESP3184","SANCHIS PONT, Raquel","REAL CLUB NÁUTICO VALENCIA","","Sub16W",[24,19,5,3,54,12,48],165,111,{},1,"Oro"],
+    ["SUI2044","BAILE, Tim","CNP","","Sub13M",[13,10,9,7,63,56,18],176,113,{},1,"Oro"],
+    ["POL3692","GMUREK, Barbara","CHKZ CHOJNICE","","Sub16W",[16,18,19,19,30,40,11],153,113,{},1,"Oro"],
+    ["NOR4119","HOGG, Isak B.","NESODDEN SF","WINNER TEAM","Sub16M",[1,8,4,9,42,50,56],170,114,{},1,"Oro"],
+    ["NED3401","DE RIDDER, Berend-Jan","WSVW","","Sub16M",[24,4,15,16,70,32,26],187,117,{},1,"Oro"],
+    ["ESP3598","HOYO GUTIERREZ, Atia","REAL CLUB NÁUTICO VALENCIA","","Sub13W",[10,22,10,14,46,39,23],164,118,{},1,"Oro"],
+    ["ESP3595","JUAN DE SENTMENAT, Javier","RCN PALMA","","Sub13M",[14,37,11,18,33,69,6],188,119,{},1,"Oro"],
+    ["ESP2677","CARDELLS MARTINEZ, Jorge","REAL CLUB NÁUTICO VALENCIA","","Sub16M",[15,17,32,29,41,3,27],164,123,{},1,"Oro"],
+    ["ESP3587","NUESCHEN BARDAVIO, Bruno","CN S'ARENAL","","Sub16M",[12,3,11,14,84,8,77],209,125,{},1,"Oro"],
+    ["ESP3425","CAMPS LOPEZ, Clara","CLUB NÀUTIC EL BALÍS","NAAIX","Sub16W",[7,9,9,8,73,79,20],205,126,{},1,"Oro"],
+    ["ESP3503","BALLESTER GALLUD, Gonzalo","REAL CLUB NÁUTICO TORREVIEJA","","Sub13M",[9,47,11,23,22,15,58],185,127,{},1,"Oro"],
+    ["ESP3631","BESTARD MAS, Lluc","RCN PALMA","GOLD WINDS TEAM","Sub16W",[6,5,92,2,14,38,63],220,128,{"2":"UFD"},1,"Oro"],
+    ["ESP3432","MENDIOLEA ORIOLA, Blanca","CLUB NÀUTIC EL MASNOU","","Sub16W",[26,20,16,18,62,31,19],192,130,{},1,"Oro"],
+    ["ESP3450","ROSSELLO, Miquel","RCN PALMA","","Sub16M",[16,4,10,5,72,62,34],203,131,{},1,"Oro"],
+    ["ESP3148","IGLESIAS, Oliver","CV PUERTO D'ANDRATX","","Sub16M",[8,14,18,4,28,59,80],211,131,{},1,"Oro"],
+    ["ESP3684","LOPEZ CORBELLAS, Pablo","REAL CLUB NÁUTICO VALENCIA","NAUTIVELA / MARANELLO / ONE SAILS / GOLD WINDS TEA","Sub13M",[18,12,5,11,21,66,79],212,133,{},1,"Oro"],
+    ["ESP3507","PEREZ MARTIN, Emilie","REAL CLUB NÁUTICO DE GRAN CANARIA","KRONOS","Sub16W",[16,21,13,20,50,74,13],207,133,{},1,"Oro"],
+    ["SUI2031","KOLLER, Adrian","WVR","","Sub16M",[17,8,15,12,64,21,92],229,137,{"6":"DNC"},1,"Oro"],
+    ["SUI1977","MAGNETTI, Tomasso","CVLL","","Sub16M",[6,1,23,24,59,36,49],198,139,{},1,"Oro"],
+    ["URU108","ARHANCET, Clara","YCU","","Sub16W",[13,17,2,6,80,35,66],219,139,{},1,"Oro"],
+    ["ESP3429","SANDRI JORDI, Nico","CLUB NÀUTIC EL BALÍS","","Sub13M",[32,25,18,12,43,53,9],192,139,{},1,"Oro"],
+    ["BRA4324","ROSITO, Francisco","VELEIROS DO SUL","","Sub16M",[3,13,92,2,37,54,32],233,141,{"2":"DNC"},1,"Oro"],
+    ["POR2813","DO NASCIMENTO BENTO, Artur","CV DO BARREIRO","","",[93,6,22,13,55,17,28],234,141,{"0":"UFD"},1,"Oro"],
+    ["POL3650","SOJKOWSKA, Kalina","CHKZ CHOJNICE","","Sub16W",[4,12,18,33,32,64,46],209,145,{},1,"Oro"],
+    ["ESP3609","RODADO LOZANO, Inés","CLUB NÁUTICO MAR MENOR","LAKEN / QSPORT","Sub16W",[31,24,12,22,13,73,43],218,145,{},1,"Oro"],
+    ["NED3518","DE LEEUW, Torre","8 DAYS A WEEK","","Sub16M",[9,13,6,21,74,48,51],222,148,{},1,"Oro"],
+    ["GER2111","ECHTERNACH, Elly","NRV","NAUTIVELA","Sub16W",[33,15,14,15,48,23,73],221,148,{},1,"Oro"],
+    ["ESP3142","RIGO GINARD, Marc","CN RÀPITA","","Sub16M",[13,93,11,12,35,37,41],242,149,{"1":"DSQ"},1,"Oro"],
+    ["PER378","REMY, Antonio","YCA","GOLD WINDS TEAM","Sub13M",[8,20,29,24,85,65,4],235,150,{},1,"Oro"],
+    ["IRL1675","DONAGH, Emily","RSGYC","","Sub16W",[8,6,27,17,23,72,92],245,153,{"6":"UFD"},1,"Oro"],
+    ["SUI1953","LOU, Eisenhut","GYC","","Sub16W",[18,7,24,25,29,58,52],213,155,{},1,"Oro"],
+    ["UKR313","MADONICH, Ahnieshka","SC IMPERIA","CD SAILS / 541 TOPSAIL","Sub13W",[2,12,21,12,60,88,50],245,157,{},1,"Oro"],
+    ["ESP3186","TIERNO GARRIGOS, Gabriele","CLUB NÀUTIC EL BALÍS","","Sub16M",[5,11,5,10,51,86,76],244,158,{},1,"Oro"],
+    ["ESP2682","BES, Santi","CLUB NÀUTIC CAMBRILS","","Sub16M",[9,27,7,17,53,46,55],214,159,{},1,"Oro"],
+    ["USA23678","VASILE, Raymond","JK SAILING","TEAM BANNANA","Sub16M",[21,3,8,7,71,51,72],233,161,{},1,"Oro"],
+    ["NED3451","BIJLSMA, Liselot","8 DAYS A WEEK","","Sub16W",[23,10,13,10,76,83,30],245,162,{},1,"Oro"],
+    ["ESP3489","HORTA TRIAY, Jan","RCN PTO POLLENÇA","OSTEOPATIA MALLORCA","Sub16M",[12,11,17,92,44,47,33],256,164,{"3":"UFD"},1,"Oro"],
+    ["URU136","GIMENEZ, Manuel","YCU","","Sub16M",[27,9,20,1,65,71,44],237,166,{},1,"Oro"],
+    ["GBR6686","ALLSOPP, Gracie","CBYC","GOLS WINDS TEAM / VELOCITY SAILING","Sub16W",[19,18,6,24,87,75,24],253,166,{},1,"Oro"],
+    ["ESP3461","GUINDIN MARTINEZ, María","REAL CLUB NÁUTICO DE GRAN CANARIA","","Sub16W",[12,19,30,25,93,42,40],261,168,{"4":"BFD"},1,"Oro"],
+    ["UKR311","BONDARIUK, Andrii","DUSHOR 13","","Sub13M",[21,19,14,8,75,61,47],245,170,{},1,"Oro"],
+    ["ESP3393","POMBO LOMBA, Pedro","REAL CLUB MARÍTIMO DE SANTANDER","GOLD WINDS TEAM","Sub16M",[11,21,29,30,40,85,42],258,173,{},1,"Oro"],
+    ["ESP3646","CORTINA PORTILLO, Nicolas","REAL CLUB NÁUTICO VALENCIA","","Sub16M",[29,11,20,32,66,16,74],248,174,{},1,"Oro"],
+    ["ESP3","ALEGRET, Manuel","REAL CLUB NÁUTICO DE BARCELONA","","Sub16M",[18,28,92,6,27,44,62],277,185,{"2":"UFD"},1,"Oro"],
+    ["NED3521","VAN ROOIJ, Benthe","ROYAL YC DE MAAS","8 DAYS a WEEK","Sub16W",[33,9,29,10,79,34,71],265,186,{},1,"Oro"],
+    ["URU106","RIAL, Juan Diego","CNCPG","","Sub16M",[79,33,8,19,83,26,25],273,190,{},1,"Oro"],
+    ["SUI77","MATEU EBERHARD, Mia","CLUB NÀUTIC L'ESCALA","","Sub16W",[16,33,16,28,82,67,31],273,191,{},1,"Oro"],
+    ["ESP3370","BAQUERIZA MONTORO, Telmo","REAL CLUB NÁUTICO DE SAN SEBASTIAN","","Sub16M",[2,1,13,92,47,70,61],286,194,{"3":"UFD"},1,"Oro"],
+    ["POL381","SZCZYPKA, Zofia","ENERGA GIZYCKA GR","","Sub16W",[20,22,4,24,61,63,75],269,194,{},1,"Oro"],
+    ["POL3868","GESZKE, Stefan","CZ SZCZECIN","","Sub16M",[35,25,8,8,39,81,81],277,196,{},1,"Oro"],
+    ["GBR6680","HOLLANDA, Charlie","ROYAL LYMINGTON YC","GOLS WINDS TEAM / VELOCITY SAILING","Sub13M",[93,16,9,2,10,68,92],290,197,{"0":"UFD","6":"UFD"},1,"Oro"],
+    ["ESP340","FRAU, Emma","RCN PALMA","","Sub16W",[15,14,16,18,67,89,68],287,198,{},1,"Oro"],
+    ["ESP3353","NAVA CARAMES, Hugo","CLUB NÀUTIC VILANOVA","NAAIX TEAM","Sub16M",[46,28,14,6,81,78,29],282,201,{},1,"Oro"],
+    ["ESP3380","SALVA ALVAREZ, Tomás","CN S'ARENAL","","Sub16M",[14,28,19,18,69,80,67],295,215,{},1,"Oro"],
+    ["URU52","BALLABIO, Juan Martin","YCPE","","Sub16M",[23,14,27,21,88,87,45],305,217,{},1,"Oro"],
+    ["ESP2197","BURGUERA GARCIAS, Juan","CN RÀPITA","","Sub13M",[14,9,16,9,86,84,92],310,218,{"6":"UFD"},1,"Oro"],
+    ["ESP326","SOTOMAYOR, Gonzalo","REAL CLUB NÁUTICO DE BARCELONA","","Sub16M",[19,29,9,13,93,57,92],312,219,{"4":"DNC","6":"UFD"},1,"Oro"],
+    ["ESP2845","ZAYNOUN, Llucia","CMSAP - C'AN PASTILLA","","Sub16W",[38,13,21,21,77,93,54],317,224,{"5":"BFD"},1,"Oro"],
+    ["URU138","GONZALEZ, Mathias","YCU","","Sub16M",[34,8,4,11,89,90,82],318,228,{},1,"Oro"],
+    ["NED3517","TEN BERGE, Bram","8 DAYS A WEEK","","Sub16M",[14,16,3,92,56,49,92],322,230,{"3":"UFD","6":"DNC"},1,"Oro"],
+    ["ESP2670","ALONSO ALONS, Alejandro","MONTE REAL CLUB DE YATES","","Sub16M",[30,19,25,13,68,76,92],323,231,{"6":"DNC"},1,"Oro"],
+    ["ESP2760","NOGUERA PASTOR, Aitana","CLUB NÀUTIC EL MASNOU","","Sub16W",[22,18,92,9,57,41,92],331,239,{"2":"DNC","6":"DSQ"},1,"Oro"],
+    ["SWE4920","WALLIN, Nataleah","LDSS","","Sub16W",[9,26,22,40,78,82,92],349,257,{"6":"DNC"},1,"Oro"],
+    ["POL2078","PUSKAR, Milan","SAILING LEGIA","541TOPSAIL","Sub16M",[17,27,28,25,1,12,0],110,82,{"6":"–"},2,"Plata"],
+    ["MLT217","BIANCHI, Gianni","ROYAL MALTA YC","","Sub13M",[4,27,31,32,12,8,0],114,82,{"6":"–"},2,"Plata"],
+    ["ESP3137","TRAPERO, Daniela","CMSAP - C'AN PASTILLA","","Sub16W",[19,22,24,20,19,4,0],108,84,{"6":"–"},2,"Plata"],
+    ["GER2093","WUNDERLE, Julius","MYC MUNCHNER YC","SAILINGSHOP","Sub16M",[7,93,32,31,14,2,0],179,86,{"1":"BFD","6":"–"},2,"Plata"],
+    ["LTU10","RIMAITE, Liepa","NSM","","Sub16W",[93,24,26,34,5,3,0],185,92,{"0":"UFD","6":"–"},2,"Plata"],
+    ["FRA3218","MASSON, Paul","CN NICE","","Sub16M",[93,93,1,5,2,1,0],195,102,{"0":"DNC","1":"DNC","6":"–"},2,"Plata"],
+    ["ESP3195","JAUME PANIZA, Bartomeu","CN S'ARENAL","","Sub13M",[17,34,22,26,3,36,0],138,102,{"6":"–"},2,"Plata"],
+    ["ESP3564","SAGRADO LASSO, Alejandra","REAL CLUB REGATAS ALICANTE","","Sub16W",[26,21,21,27,7,32,0],134,102,{"6":"–"},2,"Plata"],
+    ["ESP3106","MAS MAS, Marti","CN RÀPITA","","Sub13M",[27,24,37,92,11,7,0],198,106,{"3":"DNC","6":"–"},2,"Plata"],
+    ["ESP2382","TRAPERO, Dario","CMSAP - C'AN PASTILLA","","Sub16M",[27,32,24,48,10,13,0],154,106,{"6":"–"},2,"Plata"],
+    ["ESP3444","BUSQUETS, Sibila","RCN PALMA","","Sub16M",[30,26,28,11,77,15,0],187,110,{"6":"–"},2,"Plata"],
+    ["ESP3233","WEI, James","CLUB NÀUTIC EL MASNOU","","Sub16M",[28,42,35,15,32,9,0],161,119,{"6":"–"},2,"Plata"],
+    ["ESP2736","MAUROVICH ALVAREZ, Ian","CN IBIZA","100 ANYS CN IBIZA","Sub13M",[21,34,22,41,15,28,0],161,120,{"6":"–"},2,"Plata"],
+    ["ESP3524","MOLLOY, Ted","RCN PALMA","","Sub16M",[18,14,39,92,4,48,0],215,123,{"3":"DNC","6":"–"},2,"Plata"],
+    ["ESP350","PEREZ BIEDERMANN, Antonio","REAL CLUB NÁUTICO CALPE","","Sub13M",[22,37,27,35,74,5,0],200,126,{"6":"–"},2,"Plata"],
+    ["NED3495","RADEMAKERS, Quinten","8 DAYS A WEEK","","Sub13M",[20,31,42,26,9,40,0],168,126,{"6":"–"},2,"Plata"],
+    ["GER2056","TEICHMANN, Felix","DTYC","RCNV / VELAROJA","Sub13M",[28,29,20,92,42,10,0],221,129,{"3":"UFD","6":"–"},2,"Plata"],
+    ["SUI2038","OCCHIPINTI, Marc","SEGEL CLUB ENGE","","Sub16M",[6,26,44,46,26,30,0],178,132,{"6":"–"},2,"Plata"],
+    ["ESP3485","COSTABELLA, Damia","REAL CLUB NÁUTICO DE BARCELONA","NAAIX TEAM","Sub16M",[27,36,18,35,45,20,0],181,136,{"6":"–"},2,"Plata"],
+    ["ESP3673","SALES, Bruno","RCN PALMA","","Sub13M",[43,41,26,29,23,18,0],180,137,{"6":"–"},2,"Plata"],
+    ["ESP3075","CORONADO, Alonso","CMSAP - C'AN PASTILLA","","Sub16M",[38,32,26,27,27,27,0],177,139,{"6":"–"},2,"Plata"],
+    ["GER1984","PFEFFER, Carlona","SCBO","","Sub13W",[50,29,27,10,62,25,0],203,141,{"6":"–"},2,"Plata"],
+    ["ESP3548","MOLINA BENITEZ, Nicolás","CLUB NÀUTIC EL BALÍS","NAAIX TEAM","Sub13M",[31,34,28,25,30,31,0],179,145,{"6":"–"},2,"Plata"],
+    ["GER1054","NISSL, Lukas","MYC MUNCHNER YC","","Sub13M",[38,52,34,26,31,17,0],198,146,{"6":"–"},2,"Plata"],
+    ["POL3740","WROBLEWSKI, Bartlomiej","YKP GDYNIA","SAILFAST.PRO","Sub16M",[2,22,92,41,40,43,0],240,148,{"2":"DNC","6":"–"},2,"Plata"],
+    ["ESP2817","STUCCHI, Marta","CLUB NÀUTIC VILANOVA","","",[20,15,33,33,65,50,0],216,151,{"6":"–"},2,"Plata"],
+    ["ESP3660","QUILON MILANES, Hugo","REAL CLUB MARÍTIMO Y TENIS DE PUNTA UMBRIA","SYLONUBA - 541TOP","Sub13M",[6,57,48,92,25,16,0],244,152,{"3":"DNC","6":"–"},2,"Plata"],
+    ["ESP3627","MENARGUEZ, Andrea","CMSAP - C'AN PASTILLA","","Sub13W",[37,50,34,23,64,11,0],219,155,{"6":"–"},2,"Plata"],
+    ["ESP2958","MARRADES DEL CASTILLO, Blanca","CLUB NÁUTICO MARÍTIMO BENALMADENA","","Sub16W",[40,23,30,42,93,21,0],249,156,{"4":"BFD","6":"–"},2,"Plata"],
+    ["GER1979","GROSSER, Paul","MYC MUNCHNER YC","","Sub16M",[26,50,32,28,21,82,0],239,157,{"6":"–"},2,"Plata"],
+    ["NED3356","DE RIDDER, Annemijn","WSVW","","Sub13W",[41,54,38,32,22,24,0],211,157,{"6":"–"},2,"Plata"],
+    ["NOR4121","MAELAND, Nhoa","RAN SEILFORENING","","Sub16M",[35,15,20,43,49,71,0],233,162,{"6":"–"},2,"Plata"],
+    ["ESP3490","FALGAS DONES, Pol","CLUB NÀUTIC EL BALÍS","NAAIX TEAM","Sub13M",[48,35,92,31,35,14,0],255,163,{"2":"DNC","6":"–"},2,"Plata"],
+    ["GBR6650","WEST, Edward","DUBAI OFFSHORE SAILING CLUB","","Sub13M",[24,39,45,33,24,44,0],209,164,{"6":"–"},2,"Plata"],
+    ["ESP3165","OSHA, Mary-Anne","RCN PALMA","","Sub13W",[15,7,92,92,28,23,0],257,165,{"2":"DNC","3":"DNC","6":"–"},2,"Plata"],
+    ["ESP3434","GALCERA PLANES, Damia","REAL CLUB NÁUTICO DE BARCELONA","","Sub11M",[42,42,14,22,46,77,0],243,166,{"6":"–"},2,"Plata"],
+    ["GER1925","NIEDERFAHRNHORT, Lena","MYC MUNICH SC","","Sub16W",[36,93,47,37,20,26,0],259,166,{"1":"DNC","6":"–"},2,"Plata"],
+    ["POL3671","KUBIK, Antoni","YKP GDYNIA","","Sub16M",[28,32,24,14,73,69,0],240,167,{"6":"–"},2,"Plata"],
+    ["ESP2654","GALIANA PLOMER, Angel","CN CALA GAMBA","","Sub13M",[25,38,54,46,57,6,0],226,169,{"6":"–"},2,"Plata"],
+    ["ESP3072","MUÑOZ SANCHEZ, Diego","CN CALA GAMBA","","Sub16M",[43,25,54,51,6,45,0],224,170,{"6":"–"},2,"Plata"],
+    ["ESP2447","OOSTERHAVEN, Maud","CN S'ARENAL","","Sub13W",[35,53,60,27,8,49,0],232,172,{"6":"–"},2,"Plata"],
+    ["POL3781","WRZESIEN, Pawel","YKP GDYNIA","SAILFAST.PRO","Sub13M",[39,34,49,34,16,86,0],258,172,{"6":"–"},2,"Plata"],
+    ["ESP3427","LAWRENCE, Jack","RCN PALMA","","Sub13M",[36,21,31,27,66,58,0],239,173,{"6":"–"},2,"Plata"],
+    ["ESP3576","VERGES PEÑA, Marta","CN CALA GAMBA","","Sub16W",[30,36,37,23,47,47,0],220,173,{"6":"–"},2,"Plata"],
+    ["ESP3571","HERNANDEZ SANCHEZ, Angel","REAL CLUB NÁUTICO TORREVIEJA","","Sub13M",[19,45,35,36,39,66,0],240,174,{"6":"–"},2,"Plata"],
+    ["POR2777","MOREIRA, Vasco","CV ATLÁNTICO","541 TOP COACH","Sub11M",[26,27,33,47,41,78,0],252,174,{"6":"–"},2,"Plata"],
+    ["ESP352","GALLUT CARRILLO, Rafael","CLUB NÁUTICO MAR MENOR","","Sub16M",[13,42,38,92,50,35,0],270,178,{"3":"DNC","6":"–"},2,"Plata"],
+    ["POR2802","NIETO-GUIMARAES, Nuno","CV ATLANTICO","","Sub13M",[47,23,40,28,72,41,0],251,179,{"6":"–"},2,"Plata"],
+    ["ESP3269","SOTOMAYOR OTTO, Alexia","CLUB NÀUTIC VILASSAR DE MAR","","",[44,49,47,21,52,19,0],232,180,{"6":"–"},2,"Plata"],
+    ["ESP3320","DIAZ CALATAYUD, Sergi","CN CIUTADELLA","","Sub16M",[49,23,23,32,63,53,0],243,180,{"6":"–"},2,"Plata"],
+    ["POL3698","POLCZYNSKI, Hubert","CHKZ CHOJNICE","","Sub16M",[30,30,47,57,18,60,0],242,182,{"6":"–"},2,"Plata"],
+    ["ESP8","GARRIGA ROCABERT, Pablo","REAL CLUB NÁUTICO DE BARCELONA","","Sub16M",[37,36,36,39,34,56,0],238,182,{"6":"–"},2,"Plata"],
+    ["LAT11","TIMROTA, Metra","PRESTOL","","Sub13W",[45,46,25,31,51,37,0],235,184,{"6":"–"},2,"Plata"],
+    ["ESP2701","GARCÍA PEDREÑO, Ana","CLUB NÁUTICO MAR MENOR","","Sub16W",[41,48,34,47,33,29,0],232,184,{"6":"–"},2,"Plata"],
+    ["ESP2580","SAAVEDRA RAMOS, Jorge","REAL CLUB NÁUTICO DE TENERIFE","","Sub16M",[41,93,41,26,17,61,0],279,186,{"1":"UFD","6":"–"},2,"Plata"],
+    ["ESP2310","BAZAN JIMENEZ, Julia","CLUB DE MAR RADAZUL","","Sub16W",[29,11,64,42,54,51,0],251,187,{"6":"–"},2,"Plata"],
+    ["ESP3094","SANCHIS COUGLAND, Carlos","REAL CLUB NÁUTICO VALENCIA","","Sub16M",[32,93,15,16,44,80,0],280,187,{"1":"DNC","6":"–"},2,"Plata"],
+    ["ESP3272","PALMER VILLALONGA, Mia","CN S'ARENAL","","Sub13W",[10,41,92,48,56,33,0],280,188,{"2":"DNC","6":"–"},2,"Plata"],
+    ["ESP3191","RIERA BODOQUE, Joan","CLUB NÀUTIC EL MASNOU","","Sub16M",[49,44,30,30,36,72,0],261,189,{"6":"–"},2,"Plata"],
+    ["POL3878","LECH, Adrian","CZ SZCZECIN","","Sub16M",[50,31,33,17,83,59,0],273,190,{"6":"–"},2,"Plata"],
+    ["USA3336","MORENO LLOPIS, Jacobo","REAL CLUB EL CANDADO","","Sub16M",[54,26,52,46,13,65,0],256,191,{"6":"–"},2,"Plata"],
+    ["ESP3481","PASCUAL CABRERA, Lucia","REAL CLUB NÁUTICO VALENCIA","","Sub16W",[33,31,42,22,68,67,0],263,195,{"6":"–"},2,"Plata"],
+    ["ESP2986","MARTIN RAMIS, Jorge","CN S'ARENAL","","Sub13M",[25,58,33,28,70,52,0],266,196,{"6":"–"},2,"Plata"],
+    ["ESP3358","PONCE LA CAMERA, Alba","REAL CLUB NÁUTICO DE GRAN CANARIA","","Sub16W",[52,33,28,36,48,85,0],282,197,{"6":"–"},2,"Plata"],
+    ["ESP3603","RODRIGUEZ GARRIGOS, Claudia","REAL CLUB REGATAS ALICANTE","","Sub16W",[20,44,25,34,75,90,0],288,198,{"6":"–"},2,"Plata"],
+    ["ESP3447","MARTI VILLO, Alex","RCN PTO POLLENÇA","U-TEAM","Sub13M",[49,36,36,92,43,34,0],290,198,{"3":"DNC","6":"–"},2,"Plata"],
+    ["ESP3265","ILLAN I CULLELL, Lluc","CLUB NÀUTIC EL MASNOU","","Sub13M",[53,43,45,36,59,22,0],258,199,{"6":"–"},2,"Plata"],
+    ["NED3414","VERHOEFF, Willem","8 DAYS A WEEK","","Sub16M",[51,30,25,30,79,64,0],279,200,{"6":"–"},2,"Plata"],
+    ["ESP3604","PEREZ ROIG, Emma","REAL CLUB NÁUTICO DE LA CORUÑA","DEPORTE GALLEGO","Sub13W",[21,41,45,39,55,87,0],288,201,{"6":"–"},2,"Plata"],
+    ["ESP3400","CLAR GARCÍA, Martí","CN S'ESTANYOL","","Sub13M",[40,38,31,22,93,70,0],294,201,{"4":"BFD","6":"–"},2,"Plata"],
+    ["ESP3167","MANTOVANI BORRAS, Matteo","REAL CLUB NÁUTICO VALENCIA","","Sub13M",[24,44,21,35,78,89,0],291,202,{"6":"–"},2,"Plata"],
+    ["ESP3428","LAWRENCE, James","RCN PALMA","","Sub11M",[29,53,50,41,29,57,0],259,202,{"6":"–"},2,"Plata"],
+    ["NED3515","FLOORTJE, Elzinga","KNZ & RV","","Sub13W",[51,33,23,15,81,92,0],295,203,{"6":"–"},2,"Plata"],
+    ["ESP3565","MORALES, Eugenia","REAL CLUB REGATAS ALICANTE","","Sub16W",[32,48,23,40,60,83,0],286,203,{"6":"–"},2,"Plata"],
+    ["GER1744","SCHWEIGER, Casper","CYC CHIEMSEE YC","","Sub13M",[38,39,50,39,38,62,0],266,204,{"6":"–"},2,"Plata"],
+    ["USA3525","CARBONELL MAJORAL, Claudia","CN S'ARENAL","","Sub16W",[48,35,42,43,71,46,0],285,214,{"6":"–"},2,"Plata"],
+    ["ESP3051","CARRIO, Mateu","CMSAP - C'AN PASTILLA","","Sub13M",[34,40,92,19,85,38,0],308,216,{"2":"DNC","6":"–"},2,"Plata"],
+    ["ESP3071","PINA GIL, Paula","CN SANT ANTONI","","Sub16W",[37,40,53,44,67,42,0],283,216,{"6":"–"},2,"Plata"],
+    ["GER2013","KRAUSE, Marta","RSC92","","Sub13W",[45,24,38,43,88,73,0],311,223,{"6":"–"},2,"Plata"],
+    ["ESP3549","PALMERO GOMEZ, Martina","CN S'ESTANYOL","PINK ROCKET","Sub13W",[68,51,30,37,37,76,0],299,223,{"6":"–"},2,"Plata"],
+    ["ESP3657","RIVAS OSET, Toni","CLUB NÀUTIC GARRAF","","Sub13M",[93,31,31,44,53,68,0],320,227,{"0":"UFD","6":"–"},2,"Plata"],
+    ["POL3995","PAWLOWSKA, Mila","CHKZ CHOJNICE","","Sub16W",[31,20,67,49,61,75,0],303,228,{"6":"–"},2,"Plata"],
+    ["ESP2901","MARTIN ZARCO, Candela","CN SANT ANTONI","","Sub16W",[23,30,92,30,93,54,0],322,229,{"2":"DNC","4":"BFD","6":"–"},2,"Plata"],
+    ["ESP3171","QUINTANA ORTEGA, Martina","REAL CLUB NÁUTICO DE GRAN CANARIA","","Sub13W",[35,59,92,29,69,39,0],323,231,{"2":"DNC","6":"–"},2,"Plata"],
+    ["ESP33","CASCO EL AZEM, Lamis","CN IBIZA","100 ANYS CN IBIZA","Sub16W",[48,28,61,38,58,63,0],296,233,{"6":"–"},2,"Plata"],
+    ["NED3416","BROUWER, Luit","8 DAYS A WEEK","","Sub16M",[47,43,35,41,82,79,0],327,245,{"6":"–"},2,"Plata"],
+    ["ESP1606","MORRO APERADOR, Borja","CM MAHÓN","","Sub11M",[40,50,52,48,93,55,0],338,245,{"4":"BFD","6":"–"},2,"Plata"],
+    ["URU88","IWASSJUK, Pilar","CNCPG","","Sub13W",[55,38,44,38,76,84,0],335,251,{"6":"–"},2,"Plata"],
+    ["ESP3327","HERRERA CASTILLO, Claudia","REAL CLUB MARÍTIMO DE SANTANDER","","Sub16W",[25,61,39,50,80,81,0],336,255,{"6":"–"},2,"Plata"],
+    ["URU135","PUCCIARELLI, Lucas","CNCPG","YCPE","Sub16M",[93,39,61,9,86,74,0],362,269,{"0":"UFD","6":"–"},2,"Plata"],
+    ["ESP2971","CORDERO LASTRA, Yago","REAL CLUB NÁUTICO DE VIGO","RFGV - DEPORTE GALLEGO","Sub16M",[32,29,41,92,84,88,0],366,274,{"3":"DNC","6":"–"},2,"Plata"],
+    ["ESP2592","AUCI GAMEZ, Lorenzo","CLUB NÀUTIC EL BALÍS","","Sub11M",[39,63,44,42,87,91,0],366,275,{"6":"–"},2,"Plata"],
+    ["ESP3516","MARTINEZ HERRERA, Javier","CLUB NÁUTICO MAR MENOR","","Sub13M",[42,39,45,56,0,0,0],182,126,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3573","ADROVER MORENO, Carmen","CN RÀPITA","","Sub13W",[31,61,48,48,0,0,0],188,127,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3048","TORRES BAYONA, Lluc","CN IBIZA","100 ANYS CN IBIZA","Sub13M",[57,58,32,39,0,0,0],186,128,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GBR6666","GREEN, Zoe","NETLEYSC","RLYMYC / GOLD WINDS / VELOCITY / IOCA","Sub13W",[42,42,49,45,0,0,0],178,129,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2794","ELVIRA ABADIA, Maria","CLUB NÀUTIC VILANOVA","","Sub16W",[63,45,43,42,0,0,0],193,130,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3065","GAGO, Pablo","REAL CLUB NÁUTICO DE LA CORUÑA","DEPORTE GALLEGO","Sub16M",[49,45,37,92,0,0,0],223,131,{"3":"UFD","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3579","BESTARD, Carmen","RCN PALMA","","Sub16W",[45,59,42,44,0,0,0],190,131,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3455","MORANT, Jorge","REAL CLUB REGATAS ALICANTE","","Sub16M",[23,17,92,92,0,0,0],224,132,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP267","CARRION MORALES, Lola","REAL CLUB NÁUTICO DE ARRECIFE","ATLANTIS ACADEMY","Sub13W",[60,57,46,29,0,0,0],192,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2492","NIETO URIA, Hugo","REAL CLUB NÁUTICO DE LA CORUÑA","RFGV - DEPORTE GALLEGO","Sub16M",[57,30,56,46,0,0,0],189,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2810","GARCIA PILLADO, Guillermo","REAL CLUB NÁUTICO DE VIGO","RFGV - DEPORTE GALLEGO","Sub16M",[69,60,39,33,0,0,0],201,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["FRA3224","VEROUL VERLHAC, Justin","CN VASSIVIERE","","Sub13M",[55,43,40,49,0,0,0],187,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2076","BASTERRA MARIN, Almudena","REAL CLUB NÁUTICO VALENCIA","","Sub13W",[46,54,43,43,0,0,0],186,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3477","LLULL, Miquel","RCN PALMA","","Sub13M",[43,49,44,45,0,0,0],181,132,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3354","PORTELA ANTELO, Diego","REAL CLUB NÁUTICO DE VIGO","RFGV - DEPORTE GALLEGO","Sub16M",[63,63,7,92,0,0,0],225,133,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3273","SANCHEZ BORRAS, Neus","CN S'ARENAL","","Sub13W",[44,51,92,38,0,0,0],225,133,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL3460","JURYS, Julian","CZ SZCZECIN","","Sub16M",[42,70,39,52,0,0,0],203,133,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["SUI1966","MATEU EBERHARD, Loris","CLUB NÀUTIC L'ESCALA","","Sub11M",[53,47,34,92,0,0,0],226,134,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3647","CORTINA PORTILLO, Adriana","REAL CLUB NÁUTICO VALENCIA","","Sub13W",[62,40,43,51,0,0,0],196,134,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2745","ADROVER MORENO, Lluc","CN RÀPITA","","Sub11M",[63,49,37,50,0,0,0],199,136,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3317","HOYO GUTIERREZ, Olivia","REAL CLUB NÁUTICO VALENCIA","","Sub13W",[51,67,40,45,0,0,0],203,136,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["AND713","REBES VIVES, Gala","CLUB NÀUTIC VILASSAR DE MAR","","Sub13W",[69,64,29,44,0,0,0],206,137,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2738","CARDONA MOLL, Ixent","CN VILLACARLOS","","Sub13M",[67,66,49,23,0,0,0],205,138,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3463","RIOS, Jose Luis","REAL CLUB NÁUTICO DE VIGO","RFG VELA - DEPORTE GALLEGO","Sub13M",[71,52,51,37,0,0,0],211,140,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL1221","ZUREK, Anna","YKP GDYNIA","SAILFAST.PRO","Sub16W",[47,65,40,53,0,0,0],205,140,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2915","MATAS MATAS, Antoni","RCN PALMA","","Sub13M",[93,65,26,50,0,0,0],234,141,{"0":"UFD","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3117","LOBERA PALACIO, Susana","REAL CLUB MARÍTIMO DE SANTANDER","","Sub16W",[57,32,58,52,0,0,0],199,141,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3287","VICENS REUS, Tristan","CN CALA GAMBA","","Sub16M",[51,37,53,92,0,0,0],233,141,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["SUI2043","MUNTMARK, Aston","SN GENEVE","","Sub13M",[65,55,35,52,0,0,0],207,142,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2669","ORELL LLABRES, Joan","CN CALA GAMBA","","Sub13M",[28,56,59,60,0,0,0],203,143,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3109","SANCHEZ BORRAS, Aina","CN S'ARENAL","","Sub13W",[62,48,46,49,0,0,0],205,143,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3316","GUEZURAGA CARRERAS, Martin","RCMA - RSC","","Sub16M",[36,53,55,92,0,0,0],236,144,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2965","BRAVO DE LAGUNA, Santiago","REAL CLUB NÁUTICO DE ARRECIFE","ATLANTIS ACADEMY","Sub13M",[55,64,49,40,0,0,0],208,144,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP1872","BLANCO, Enol","RCN PALMA","","Sub16M",[43,58,43,92,0,0,0],236,144,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3076","TORREALBA BILBAO, Izaro","CN S'ARENAL","","Sub13W",[48,67,50,49,0,0,0],214,147,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2431","IGLESIAS, Jon","CV PUERTO D'ANDRATX","","Sub11M",[59,37,92,53,0,0,0],241,149,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["URU33","LOPEZ, Camilo","YCPE","","Sub16M",[34,25,92,92,0,0,0],243,151,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL3700","WASOWSKA, Krystyna","YKP GDYNIA","SAILFAST.PRO","Sub13W",[54,38,59,92,0,0,0],243,151,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP1295","PARDO, Ignacio","CM MAHÓN","","Sub13M",[45,74,47,59,0,0,0],225,151,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3675","ERNI, Ilian","CN S'ARENAL","","Sub13M",[50,60,50,51,0,0,0],211,151,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3013","BASTERRA MARI, Paula","REAL CLUB NÁUTICO VALENCIA","","Sub16W",[65,75,51,36,0,0,0],227,152,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3525","AMIEL HAZELL, Louis","CM MAHÓN","","Sub11M",[58,54,92,40,0,0,0],244,152,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2337","CORONADO, Mario","CMSAP - C'AN PASTILLA","","Sub11M",[62,56,92,35,0,0,0],245,153,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP440","MARI MAYANS, Sofia","CN SANT ANTONI","","Sub16W",[61,56,36,92,0,0,0],245,153,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3239","FENOLL ANDUJAR, Raul","CLUB NÁUTICO SANTA POLA","","Sub13M",[67,49,53,51,0,0,0],220,153,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["URU116","SIMONATO, Matteo","CNCPG","","Sub16M",[47,50,92,57,0,0,0],246,154,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2665","CERINOS HERNANDEZ, Mario","REAL CLUB NÁUTICO CALPE","","Sub16M",[61,59,48,50,0,0,0],218,157,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3069","RIVERO, Rosa","REAL FEDERACIÓN GALLEGA DE VELA","RFGV - DEPORTE GALLEGO","Sub16W",[60,64,36,92,0,0,0],252,160,{"3":"UFD","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL31","KOTERSKI, Ignacy","ENERGA GIZYCKA GR","","Sub16M",[59,76,46,55,0,0,0],236,160,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2947","PARDO, Federic","REAL CLUB NÁUTICO DE LA CORUÑA","DEPORTE GALLEGO","Sub16M",[44,61,56,62,0,0,0],223,161,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2721","GONZALEZ PASCUAL, Paula","CN S'ARENAL","","Sub13W",[63,61,38,92,0,0,0],254,162,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["SUI2045","DESPATURE, Edouard","SN GENEVE","","Sub13M",[61,47,55,61,0,0,0],224,163,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GBR6342","RENARD, Amelie","DRAYCOTE WATER SC","HADDONSTONE / ROOSTER","Sub16W",[62,43,92,59,0,0,0],256,164,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2951","RIBEROU FOURNIER, Cesar","REAL CLUB NÁUTICO VALENCIA","","Sub13M",[64,93,57,45,0,0,0],259,166,{"1":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3545","CERVERA TRAPOTE, Ulises","CLUB NÀUTIC VILANOVA","","Sub16M",[70,51,52,63,0,0,0],236,166,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP52","RIBAS SANCHEZ, Gerard","CN IBIZA","100 ANYS CN IBIZA","Sub13M",[83,46,92,38,0,0,0],259,167,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3112","PERIS GUANTER, Xavier","REAL CLUB NÁUTICO VALENCIA","","Sub16M",[58,18,92,92,0,0,0],260,168,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3326","HARRIS SAEZ, Diego","REAL CLUB NÁUTICO TORREVIEJA","","Sub13M",[41,35,92,92,0,0,0],260,168,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GER1983","PFEFFER, Cosima","SCBO","","Sub11W",[79,52,92,37,0,0,0],260,168,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3422","MASMANO, Alejandra","REAL CLUB NÁUTICO VALENCIA","","Sub13W",[52,65,51,92,0,0,0],260,168,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GER2131","MANN, Maui","MYC","","Sub16M",[25,52,92,92,0,0,0],261,169,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3337","ANTON PUENTES, Amaia","CLUB NÀUTIC VILANOVA","","Sub16W",[66,46,92,58,0,0,0],262,170,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3207","FLUXA DARDER, Maria","CN S'ARENAL","","Sub11W",[68,55,63,52,0,0,0],238,170,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2491","GREGORIO CARRERAS, Marc","CM MAHÓN","","Sub13M",[44,35,92,92,0,0,0],263,171,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3672","ERNI, Nael","CN S'ARENAL","","Sub16M",[65,40,68,92,0,0,0],265,173,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GER1551","BRAUN, Elisabeth","MUHLENBERGER SC","","Sub16W",[53,74,46,92,0,0,0],265,173,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3457","LOPEZ ROMERO, Beltrán","CN S'ARENAL","","Sub13M",[74,69,48,56,0,0,0],247,173,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP349","LOPEZ CORBELLA, Noa","REAL CLUB NÁUTICO VALENCIA","","Sub11W",[65,54,64,55,0,0,0],238,173,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP1725","PUIG, Carlota","CLUB NÀUTIC EL BALÍS","","Sub13W",[60,67,92,47,0,0,0],266,174,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3111","DOUGLASS, Nikole","CLUB NÁUTICO JAVEA","","Sub13W",[39,44,92,92,0,0,0],267,175,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3245","TIERNO GARRIGOS, Isabella","CLUB NÀUTIC EL BALÍS","","Sub11W",[68,60,55,60,0,0,0],243,175,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3487","PERALES REBOREDO, Daena","CN CALA GAMBA","","Sub13W",[64,64,58,54,0,0,0],240,176,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3150","GARCIA BASTIDA, Jimena","CLUB NÁUTICO MAR MENOR","","Sub16W",[66,70,41,92,0,0,0],269,177,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2359","HOLDEN BRISEÑO, Patrick","REAL CLUB NÁUTICO CALPE","","Sub13M",[66,59,52,92,0,0,0],269,177,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP256","REGALADO COMAS, Marta","CN PORTITXOL","","Sub13W",[93,73,60,47,0,0,0],273,180,{"0":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP333","ANTON PUENTES, Daniela","CLUB NÀUTIC VILANOVA","","Sub16W",[54,63,66,92,0,0,0],275,183,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GER1721","FRICKE, Karlotta","CHIEMSEE YC","LUNA","Sub13W",[71,62,51,92,0,0,0],276,184,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL2606","MUSIALSKA, Lena","ENERGA GIZYCKA GR","","Sub16W",[36,57,92,92,0,0,0],277,185,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3552","GONZALEZ SOLLA, Gabriela","REAL CLUB NÁUTICO DE SANXENXO","541 TOP","Sub16W",[52,79,92,54,0,0,0],277,185,{"2":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["IND1639","RAMAKRISHNAN, Krishna","ROYAL MADRAS YC","SELF","Sub16M",[34,62,92,92,0,0,0],280,188,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2821","DIAZ ISIDRO, Izan","CN S'ARENAL","","",[50,69,69,92,0,0,0],280,188,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3253","SANCHEZ MOLLA, Javier","REAL CLUB REGATAS ALICANTE","","Sub13M",[39,58,92,92,0,0,0],281,189,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2926","NOMDEDEU, Mafalda","REAL CLUB NÁUTICO DE LA CORUÑA","DEPORTE GALLEGO","Sub16W",[56,41,92,92,0,0,0],281,189,{"2":"DNC","3":"RET","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POL3695","CWOJDZINSKI, Stanislaw","CHKZ CHOJNICE","","Sub16M",[37,62,92,92,0,0,0],283,191,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["POR2826","SANTOS SOUSA, Miguel","CV ALTLANTICO","","Sub16M",[46,53,92,92,0,0,0],283,191,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2203","SOTOMAYOR OTTO, Lucas","CLUB NÀUTIC VILASSAR DE MAR","","",[76,74,65,53,0,0,0],268,192,{"4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP2519","ESTECHE ESCANDELL, Laia","CN S'ARENAL","","Sub13W",[46,55,92,92,0,0,0],285,193,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP3612","BORDOY, Lola","CN PORTO COLOM","","Sub16W",[55,47,92,92,0,0,0],286,194,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["MLT245","ESCUDERO CARRA, Jaime","ROYAL MALTA YC","","Sub13M",[70,71,53,92,0,0,0],286,194,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["GBR6658","STEPHENS, Oscar","BSC","","Sub13M",[67,65,63,92,0,0,0],287,195,{"3":"DNC","4":"–","5":"–","6":"–"},3,"Bronce"],
+    ["ESP1624","LLUFRIU SANCHO, Ona","CN CIUTADELLA","","Sub13W",[74,68,54,92,0,0,0],288,196,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2413","FORTEZA REY, Martina","RCN PALMA","","Sub13W",[56,75,65,92,0,0,0],288,196,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3336","PORCEL, Cesar","RCN PALMA","","Sub13M",[58,76,62,92,0,0,0],288,196,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3325","MARTORELL, Blanca","CMSAP - C'AN PASTILLA","","Sub13W",[57,48,92,92,0,0,0],289,197,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2595","PUIG, Chloé","CLUB NÀUTIC EL BALÍS","","Sub16W",[40,66,92,92,0,0,0],290,198,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP83","JIMENEZ ALFARO, Luca","RCN PALMA","","Sub13M",[64,45,92,92,0,0,0],293,201,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2307","RIZZATO, Luca","CV PUERTO D'ANDRATX","","Sub16M",[60,51,92,92,0,0,0],295,203,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3310","CASTELEIRO LOPEZ, Jorge","CLUB NÁUTICO MARINA CORUÑA","RFG VELA - DEPORTE GALLEGO","Sub16M",[72,73,92,58,0,0,0],295,203,{"2":"UFD","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL4008","FRYDRYCHOWICZ, Pawel","YKP GDYNIA","XTRACK.COM","Sub11M",[68,46,92,92,0,0,0],298,206,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3164","CRUSELLS DE ARCE, Gracia","CM MAHÓN","","Sub13W",[58,56,92,92,0,0,0],298,206,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2322","PLANELLS CAVATTONI, Giulio","CN SANT ANTONI","","Sub13W",[74,93,41,92,0,0,0],300,207,{"1":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["LAT171","VERNERS, Janis","PRESTOL YC","OLYMPIC SPIRIT","Sub13M",[59,60,92,92,0,0,0],303,211,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2903","GUEVARA BELDA, Mario","CLUB NÁUTICO SANTA POLA","","Sub13M",[53,68,92,92,0,0,0],305,213,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1883","IVANOV MARTÍNEZ, Nikolai","CN S'ESTANYOL","","Sub13M",[75,72,66,92,0,0,0],305,213,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL3656","MIETKOWSKI, Alex","CHKZ CHOJNICE","","Sub13M",[54,70,92,92,0,0,0],308,216,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GBR6648","DOWLING, Archie","ROYAL LYMINGTON YC","","Sub11M",[61,63,92,92,0,0,0],308,216,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3263","GREÑO FERRARI, Lluc","CN RÀPITA","","Sub11M",[82,72,62,92,0,0,0],308,216,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2481","GOMEZ MOSTEIRO, Helena","REAL CLUB NÁUTICO PORTOSÍN","VITALITY SHRIMP FOOD","Sub16W",[80,80,57,92,0,0,0],309,217,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GBR6692","BOURKE, Sam","CBYC","","Sub16M",[93,69,57,92,0,0,0],311,218,{"0":"UFD","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3283","CHEN, Jiahong","CN IBIZA","100 ANYS CN IBIZA","Sub16M",[72,55,92,92,0,0,0],311,219,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3375","AGRA, Nicolas","REAL CLUB NÁUTICO DE SANXENXO","DEPORTE GALLEGO","Sub13M",[81,82,56,92,0,0,0],311,219,{"3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GBR6609","MCCARTHY, Eloise","PARKSTONE YC","","Sub13W",[59,68,92,92,0,0,0],311,219,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI2030","TSCHUDI, Gioia","ZSC","","Sub13W",[52,77,92,92,0,0,0],313,221,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2831","PONS PONS, Maria Del Mar","CN S'ARENAL","","Sub13W",[72,57,92,92,0,0,0],313,221,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI2036","EBERT, Lilly","ZSC ZURCHER SC","","Sub16W",[64,71,92,92,0,0,0],319,227,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2976","BONNIN, Toni","CN PORTO COLOM","","Sub16M",[69,66,92,92,0,0,0],319,227,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1949","MARIAGES LOPEZ, Nuria","CN CIUTADELLA","","Sub11W",[70,70,92,92,0,0,0],324,232,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL1408","POLCZYNSKA, Lena","CHKZ CHOJNICE","","Sub13W",[79,62,92,92,0,0,0],325,233,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3504","SANCHIS RIBAS, Hector","CN SANT ANTONI","","Sub13M",[75,66,92,92,0,0,0],325,233,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2471","RIERA BODOQUE, Pau","CLUB NÀUTIC EL MASNOU","","Sub11M",[73,68,92,92,0,0,0],325,233,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3399","GINER NAVARRO, Lucas","RCN PALMA","","Sub13M",[73,69,92,92,0,0,0],326,234,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3574","ZAYNOUN, Marta","CMSAP - C'AN PASTILLA","","Sub11W",[69,73,92,92,0,0,0],326,234,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POR2533","MONTERO NARANJO, Cayetano","REAL CLUB NÁUTICO DE LA CORUÑA","RFGV - DEPORTE GALLEGO","Sub16M",[76,67,92,92,0,0,0],327,235,{"2":"DNC","3":"UFD","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3606","SAMPOL VILLOSLADA, Marta","CN RÀPITA","","Sub13W",[72,75,92,92,0,0,0],331,239,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["NOR4094","BERG GILBO, Johan August","ARENDAL SF","","Sub16M",[56,93,92,92,0,0,0],333,240,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP5","DONATI, Nikola","CN IBIZA","100 ANYS CN IBIZA","Sub13M",[77,72,92,92,0,0,0],333,241,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3044","MASSANET, Laia","CMSAP - C'AN PASTILLA","","Sub13W",[71,79,92,92,0,0,0],334,242,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2562","TEBBUT GONZALEZ, Carlota","CN S'ESTANYOL","","Sub13W",[73,77,92,92,0,0,0],334,242,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL1006","BIENKOWSKI, Andrzej","ENERGA GIZYCKA GR","","Sub13M",[80,71,92,92,0,0,0],335,243,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3643","BOTA TOUS, Joan Sebastia","RCN PTO POLLENÇA","U-TEAM","Sub11M",[80,71,92,92,0,0,0],335,243,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3334","FRUTOS, Elena","RCN PALMA","","Sub13W",[78,73,92,92,0,0,0],335,243,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI1973","PEYROT, Patrick","SNG","","Sub13M",[77,74,92,92,0,0,0],335,243,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1208","CEVALLOS, Hogo","CV PUERTO D'ANDRATX","","Sub13M",[75,76,92,92,0,0,0],335,243,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GBR6521","ROGERSON, Evelyn","RLYMYC","RSRNYC","Sub11W",[73,79,92,92,0,0,0],336,244,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["IND1148","RAGURAMAN, Vantava","TNSA","SELF","Sub13W",[74,78,92,92,0,0,0],336,244,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3268","BARROS, Martin","MONTE REAL CLUB DE YATES","DEPORTE GALLEGO","Sub13M",[81,72,92,92,0,0,0],337,245,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2048","SPINARDI DRAKE, Jacobo","CN CIUTADELLA","","Sub13M",[76,78,92,92,0,0,0],338,246,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2704","VALOTTO, Agustin","RCN PTO POLLENÇA","U-TEAM","Sub16M",[93,93,92,64,0,0,0],342,249,{"0":"DNC","1":"DNC","2":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL3625","URZEDOWSKA, Magdalena","ENERGA GIZYCKA GR","","Sub13W",[66,93,92,92,0,0,0],343,250,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2320","PAYERAS GAYA, Bruno","CN RÀPITA","","Sub13M",[78,80,92,92,0,0,0],342,250,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI1962","LIITOLA, Edvin","SVT","","Sub13M",[67,93,92,92,0,0,0],344,251,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3174","RIGO GINARD, Maria Pau","CN RÀPITA","","Sub11W",[82,78,92,92,0,0,0],344,252,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2896","SERRANO REY, Marc","CN SANT ANTONI","","Sub13M",[84,77,92,92,0,0,0],345,253,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["URU99","PORTO, Carolina","CNCPG","","Sub16W",[70,93,92,92,0,0,0],347,254,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL3461","MARGULLA, Adam","CZ SZCZECIN","","Sub13M",[71,93,92,92,0,0,0],348,255,{"1":"UFD","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GBR6565","MCCARTHY, Kit","PARKSTONE YC","","Sub13M",[83,81,92,92,0,0,0],348,256,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3511","LÓPEZ LLEDÓ, Elena","CLUB NÁUTICO MAR MENOR","","Sub11W",[84,81,92,92,0,0,0],349,257,{"2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1404","ENSEÑAT, Daniela","CV PUERTO D'ANDRATX","","Sub13W",[75,93,92,92,0,0,0],352,259,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP23","CASCO EL AZEM, Luay","CN IBIZA","100 ANYS CN IBIZA","Sub13M",[76,93,92,92,0,0,0],353,260,{"1":"BFD","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2703","WIJN, Fina","REAL CLUB NÁUTICO CALPE","","Sub16W",[77,93,92,92,0,0,0],354,261,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["NED3501","DE RIDDER, Florentijnd","WSVW","","Sub13M",[77,93,92,92,0,0,0],354,261,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI1884","LIANI, Alba","SN GENEVE","","Sub11W",[78,93,92,92,0,0,0],355,262,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3067","CASANOVA DIAZ, Carlota","REAL CLUB NÁUTICO DE VIGO","RFGV - DEPORTE GALLEGO","Sub16W",[78,93,92,92,0,0,0],355,262,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3390","PONS FULLANA, Mar","CN CIUTADELLA","","Sub13W",[79,93,92,92,0,0,0],356,263,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2015","DE LA HUERGA, Kenzo","CMSAP - C'AN PASTILLA","","Sub13M",[80,93,92,92,0,0,0],357,264,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2722","FERRERA, Andres Felipe","CMSAP - C'AN PASTILLA","","Sub13M",[81,93,92,92,0,0,0],358,265,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["POL3883","GRZES, Karol","KS AZS A WFIS GDANSK","","Sub11M",[81,93,92,92,0,0,0],358,265,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI1993","ROHNER, Gian","SCMD","","Sub13M",[82,93,92,92,0,0,0],359,266,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1203","GAMEZ, Sonsoles","CV PUERTO D'ANDRATX","","Sub13W",[93,83,92,92,0,0,0],360,267,{"0":"DNF","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["USA45","HOWARD, George","TBD","","Sub13M",[83,93,92,92,0,0,0],360,267,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2613","PICORNELL FIOL, Carla","CN CALA GAMBA","","Sub11W",[84,93,92,92,0,0,0],361,268,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2611","PLANELLS CAVATTONI, Flavia","CN SANT ANTONI","","Sub11W",[85,93,92,92,0,0,0],362,269,{"1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1","DEL POZO, Luis","ZSC","","Sub13W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP4","DE LA TORRE MADROÑO, Ibai","CN SANT ANTONI","","Sub11M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP165","SANZ, Alvaro","RCN PALMA","","Sub16M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["EST360","TORMI VILLIAM, Kutt","KJK/UKP","","Sub16M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP753","JIMENEZ, Marc","CV PUERTO D'ANDRATX","","Sub11M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP754","LIGHT, Timoteo","CV PUERTO D'ANDRATX","","Sub11M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1619","VAQUER, Nuria","CMSAP - C'AN PASTILLA","","Sub11W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["SUI1963","GANZ, Gian Paul","SVT","","Sub13M",[93,93,92,92,0,0,0],370,277,{"0":"DNF","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP1974","CASANOVA DIAZ, Martina","REAL CLUB NÁUTICO DE VIGO","RFGV - DEPORTE GALLEGO","Sub13W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["GER2170","KARRER, Valentina","SCKN","","Sub13W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2194","MARTORELL, Marta","CMSAP - C'AN PASTILLA","","Sub11W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2533","ACEDO, Antonio","CN PORTO COLOM","","Sub16M",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2628","BAOS FERRA, Marina","CN CALA GAMBA","","Sub11W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2642","RODILLA, Ana Laura","CMSAP - C'AN PASTILLA","","Sub11W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP2800","MOLINA FARE, Regina","CN CALA GAMBA","","Sub13W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3127","FONT, Laura","CN CALA GAMBA","","Sub16W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"],
+    ["ESP3304","DE VILLALONGA SUAREZ, Carlota","CN S'ARENAL","","Sub16W",[93,93,92,92,0,0,0],370,277,{"0":"DNC","1":"DNC","2":"DNC","3":"DNC","4":"–","5":"–","6":"–"},4,"Esmeralda"]
+  ];
+  // categoría+género por número de vela (de la web de la regata o de un listado externo)
+  const CAT27 = {"ESP339":"Sub16M","ESP3488":"Sub13M","SLO487":"Sub16M","ESP3533":"Sub16M","POR2":"Sub13M","GBR6681":"Sub16M","ESP3581":"Sub13M","ESP7":"Sub16W","ESP3583":"Sub16M","ESP3394":"Sub16M","FRA3075":"Sub16M","ESP3426":"Sub16M","ESP110":"Sub16M","ESP3584":"Sub16M","ESP3575":"Sub16M","ESP3540":"Sub16M","ESP3586":"Sub16M","ESP3510":"Sub16M","POR2828":"Sub16M","IRL1674":"Sub16W","ESP3626":"Sub13M","ESP3585":"Sub13M","POR2804":"Sub16M","ESP3621":"Sub16W","ESP3572":"Sub13W","ESP3593":"Sub16M","ESP3590":"Sub16M","ESP3588":"Sub16M","ESP3184":"Sub16W","SUI2044":"Sub13M","POL3692":"Sub16W","NOR4119":"Sub16M","NED3401":"Sub16M","ESP3598":"Sub13W","ESP3595":"Sub13M","ESP2677":"Sub16M","ESP3587":"Sub16M","ESP3425":"Sub16W","ESP3503":"Sub13M","ESP3631":"Sub16W","ESP3432":"Sub16W","ESP3450":"Sub16M","ESP3148":"Sub16M","ESP3684":"Sub13M","ESP3507":"Sub16W","SUI2031":"Sub16M","SUI1977":"Sub16M","URU108":"Sub16W","ESP3429":"Sub13M","BRA4324":"Sub16M","POR2813":"","POL3650":"Sub16W","ESP3609":"Sub16W","NED3518":"Sub16M","GER2111":"Sub16W","ESP3142":"Sub16M","PER378":"Sub13M","IRL1675":"Sub16W","SUI1953":"Sub16W","UKR313":"Sub13W","ESP3186":"Sub16M","ESP2682":"Sub16M","USA23678":"Sub16M","NED3451":"Sub16W","ESP3489":"Sub16M","URU136":"Sub16M","GBR6686":"Sub16W","ESP3461":"Sub16W","UKR311":"Sub13M","ESP3393":"Sub16M","ESP3646":"Sub16M","ESP3":"Sub16M","NED3521":"Sub16W","URU106":"Sub16M","SUI77":"Sub16W","ESP3370":"Sub16M","POL381":"Sub16W","POL3868":"Sub16M","GBR6680":"Sub13M","ESP340":"Sub16W","ESP3353":"Sub16M","ESP3380":"Sub16M","URU52":"Sub16M","ESP2197":"Sub13M","ESP326":"Sub16M","ESP2845":"Sub16W","URU138":"Sub16M","NED3517":"Sub16M","ESP2670":"Sub16M","ESP2760":"Sub16W","SWE4920":"Sub16W","POL2078":"Sub16M","MLT217":"Sub13M","ESP3137":"Sub16W","GER2093":"Sub16M","LTU10":"Sub16W","FRA3218":"Sub16M","ESP3195":"Sub13M","ESP3564":"Sub16W","ESP3106":"Sub13M","ESP2382":"Sub16M","ESP3444":"Sub16M","ESP3233":"Sub16M","ESP2736":"Sub13M","ESP3524":"Sub16M","ESP350":"Sub13M","NED3495":"Sub13M","GER2056":"Sub13M","SUI2038":"Sub16M","ESP3485":"Sub16M","ESP3673":"Sub13M","ESP3075":"Sub16M","GER1984":"Sub13W","ESP3548":"Sub13M","GER1054":"Sub13M","POL3740":"Sub16M","ESP2817":"","ESP3660":"Sub13M","ESP3627":"Sub13W","ESP2958":"Sub16W","GER1979":"Sub16M","NED3356":"Sub13W","NOR4121":"Sub16M","ESP3490":"Sub13M","GBR6650":"Sub13M","ESP3165":"Sub13W","ESP3434":"Sub11M","GER1925":"Sub16W","POL3671":"Sub16M","ESP2654":"Sub13M","ESP3072":"Sub16M","ESP2447":"Sub13W","POL3781":"Sub13M","ESP3427":"Sub13M","ESP3576":"Sub16W","ESP3571":"Sub13M","POR2777":"Sub11M","ESP352":"Sub16M","POR2802":"Sub13M","ESP3269":"","ESP3320":"Sub16M","POL3698":"Sub16M","ESP8":"Sub16M","LAT11":"Sub13W","ESP2701":"Sub16W","ESP2580":"Sub16M","ESP2310":"Sub16W","ESP3094":"Sub16M","ESP3272":"Sub13W","ESP3191":"Sub16M","POL3878":"Sub16M","USA3336":"Sub16M","ESP3481":"Sub16W","ESP2986":"Sub13M","ESP3358":"Sub16W","ESP3603":"Sub16W","ESP3447":"Sub13M","ESP3265":"Sub13M","NED3414":"Sub16M","ESP3604":"Sub13W","ESP3400":"Sub13M","ESP3167":"Sub13M","ESP3428":"Sub11M","NED3515":"Sub13W","ESP3565":"Sub16W","GER1744":"Sub13M","USA3525":"Sub16W","ESP3051":"Sub13M","ESP3071":"Sub16W","GER2013":"Sub13W","ESP3549":"Sub13W","ESP3657":"Sub13M","POL3995":"Sub16W","ESP2901":"Sub16W","ESP3171":"Sub13W","ESP33":"Sub16W","NED3416":"Sub16M","ESP1606":"Sub11M","URU88":"Sub13W","ESP3327":"Sub16W","URU135":"Sub16M","ESP2971":"Sub16M","ESP2592":"Sub11M","ESP3516":"Sub13M","ESP3573":"Sub13W","ESP3048":"Sub13M","GBR6666":"Sub13W","ESP2794":"Sub16W","ESP3065":"Sub16M","ESP3579":"Sub16W","ESP3455":"Sub16M","ESP267":"Sub13W","ESP2492":"Sub16M","ESP2810":"Sub16M","FRA3224":"Sub13M","ESP2076":"Sub13W","ESP3477":"Sub13M","ESP3354":"Sub16M","ESP3273":"Sub13W","POL3460":"Sub16M","SUI1966":"Sub11M","ESP3647":"Sub13W","ESP2745":"Sub11M","ESP3317":"Sub13W","AND713":"Sub13W","ESP2738":"Sub13M","ESP3463":"Sub13M","POL1221":"Sub16W","ESP2915":"Sub13M","ESP3117":"Sub16W","ESP3287":"Sub16M","SUI2043":"Sub13M","ESP2669":"Sub13M","ESP3109":"Sub13W","ESP3316":"Sub16M","ESP2965":"Sub13M","ESP1872":"Sub16M","ESP3076":"Sub13W","ESP2431":"Sub11M","URU33":"Sub16M","POL3700":"Sub13W","ESP1295":"Sub13M","ESP3675":"Sub13M","ESP3013":"Sub16W","ESP3525":"Sub11M","ESP2337":"Sub11M","ESP440":"Sub16W","ESP3239":"Sub13M","URU116":"Sub16M","ESP2665":"Sub16M","ESP3069":"Sub16W","POL31":"Sub16M","ESP2947":"Sub16M","ESP2721":"Sub13W","SUI2045":"Sub13M","GBR6342":"Sub16W","ESP2951":"Sub13M","ESP3545":"Sub16M","ESP52":"Sub13M","ESP3112":"Sub16M","ESP3326":"Sub13M","GER1983":"Sub11W","ESP3422":"Sub13W","GER2131":"Sub16M","ESP3337":"Sub16W","ESP3207":"Sub11W","ESP2491":"Sub13M","ESP3672":"Sub16M","GER1551":"Sub16W","ESP3457":"Sub13M","ESP349":"Sub11W","ESP1725":"Sub13W","ESP3111":"Sub13W","ESP3245":"Sub11W","ESP3487":"Sub13W","ESP3150":"Sub16W","ESP2359":"Sub13M","ESP256":"Sub13W","ESP333":"Sub16W","GER1721":"Sub13W","POL2606":"Sub16W","ESP3552":"Sub16W","IND1639":"Sub16M","ESP2821":"","ESP3253":"Sub13M","ESP2926":"Sub16W","POL3695":"Sub16M","POR2826":"Sub16M","ESP2203":"","ESP2519":"Sub13W","ESP3612":"Sub16W","MLT245":"Sub13M","GBR6658":"Sub13M","ESP1624":"Sub13W","ESP2413":"Sub13W","ESP3336":"Sub13M","ESP3325":"Sub13W","ESP2595":"Sub16W","ESP83":"Sub13M","ESP2307":"Sub16M","ESP3310":"Sub16M","POL4008":"Sub11M","ESP3164":"Sub13W","ESP2322":"Sub13W","LAT171":"Sub13M","ESP2903":"Sub13M","ESP1883":"Sub13M","POL3656":"Sub13M","GBR6648":"Sub11M","ESP3263":"Sub11M","ESP2481":"Sub16W","GBR6692":"Sub16M","ESP3283":"Sub16M","ESP3375":"Sub13M","GBR6609":"Sub13W","SUI2030":"Sub13W","ESP2831":"Sub13W","SUI2036":"Sub16W","ESP2976":"Sub16M","ESP1949":"Sub11W","POL1408":"Sub13W","ESP3504":"Sub13M","ESP2471":"Sub11M","ESP3399":"Sub13M","ESP3574":"Sub11W","POR2533":"Sub16M","ESP3606":"Sub13W","NOR4094":"Sub16M","ESP5":"Sub13M","ESP3044":"Sub13W","ESP2562":"Sub13W","POL1006":"Sub13M","ESP3643":"Sub11M","ESP3334":"Sub13W","SUI1973":"Sub13M","ESP1208":"Sub13M","GBR6521":"Sub11W","IND1148":"Sub13W","ESP3268":"Sub13M","ESP2048":"Sub13M","ESP2704":"Sub16M","POL3625":"Sub13W","ESP2320":"Sub13M","SUI1962":"Sub13M","ESP3174":"Sub11W","ESP2896":"Sub13M","URU99":"Sub16W","POL3461":"Sub13M","GBR6565":"Sub13M","ESP3511":"Sub11W","ESP1404":"Sub13W","ESP23":"Sub13M","ESP2703":"Sub16W","NED3501":"Sub13M","SUI1884":"Sub11W","ESP3067":"Sub16W","ESP3390":"Sub13W","ESP2015":"Sub13M","ESP2722":"Sub13M","POL3883":"Sub11M","SUI1993":"Sub13M","ESP1203":"Sub13W","USA45":"Sub13M","ESP2613":"Sub11W","ESP2611":"Sub11W","ESP1":"Sub13W","ESP4":"Sub11M","ESP165":"Sub16M","EST360":"Sub16M","ESP753":"Sub11M","ESP754":"Sub11M","ESP1619":"Sub11W","SUI1963":"Sub13M","ESP1974":"Sub13W","GER2170":"Sub13W","ESP2194":"Sub11W","ESP2533":"Sub16M","ESP2628":"Sub11W","ESP2642":"Sub11W","ESP2800":"Sub13W","ESP3127":"Sub16W","ESP3304":"Sub16W"};
+  const normCat = c => c;
+  const splitCat = g => { const m = /^(.*?)([MW])$/.exec(g || ''); return m ? [m[1], m[2]] : [g || '', '']; };
+  const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const MAXP = DATA.length + 1;
+  const R1 = Math.round(DATA.length * 0.11), R2 = Math.round(DATA.length * 0.21);
+  const NOEXC = ['DNE', 'DGM'];
+  const rows = DATA.map((d, i) => ({
+    i, sail: d[0], name: d[1], club: d[2], team: d[3], cat: normCat(d[4]),
+    p: d[5], total: d[6], net: d[7], codes: d[8] || {},
+    // DNE y DGM no se pueden descartar (RRS 90.3(b) y A5)
+    fx: Object.keys(d[8] || {}).filter(k => NOEXC.indexOf(d[8][k]) >= 0).map(Number),
+    // flota final (Oro = 1, Plata = 2...): en series con finales, el orden va primero por flota
+    grp: d[9] || 0, gname: d[10] || '',
+    c27: splitCat(CAT27[d[0]])[0],
+    g27: splitCat(CAT27[d[0]])[1],
+    mean: d[5].reduce((a, b) => a + b, 0) / d[5].length,
+    sd: Math.sqrt(d[5].reduce((a, b) => a + Math.pow(b - d[5].reduce((s, t) => s + t, 0) / d[5].length, 2), 0) / d[5].length),
+    hay: norm([d[1], d[2], d[3], d[0], 'esp ' + d[0], normCat(d[4])].join(' '))
+  }));
+
+  // Resultados escritos a mano en las pruebas proyectadas. Se guardan en este dispositivo, por regata.
+  // Si la web publica nuevas pruebas (cambia NR), las ediciones anteriores dejan de valer y se descartan.
+  const OVK = 'proy:' + location.pathname;
+  let OV = {};
+  try { const o = JSON.parse(localStorage.getItem(OVK) || 'null'); if (o && o.nr === NR) OV = o.d || {}; } catch (e) {}
+  function saveOV() { try { localStorage.setItem(OVK, JSON.stringify({ nr: NR, d: OV })); } catch (e) {} }
+  const ovGet = (r, j) => (OV[r.key] || {})[j];
+  const nOV = k => Object.values(OV).reduce((a, o) => a + Object.keys(o).filter(j => +j < k).length, 0);
+  const CODES = ['DNC', 'DNS', 'DNF', 'RET', 'UFD', 'BFD', 'DSQ', 'OCS', 'DNE', 'RAF'];
+  rows.forEach(r => { r.key = r.sail + '|' + r.name; });
+
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  function cmp(a, b) {
+    if (a.r.grp !== b.r.grp) return a.r.grp - b.r.grp;
+    if (a.net !== b.net) return a.net - b.net;
+    for (let k = 0; k < a.kept.length; k++) {
+      if (a.kept[k] !== b.kept[k]) return a.kept[k] - b.kept[k];
+    }
+    if (a.last !== b.last) return a.last - b.last;
+    return a.r.i - b.r.i;
+  }
+  function same(a, b) {
+    return a.r.grp === b.r.grp && a.net === b.net && a.last === b.last && a.kept.join() === b.kept.join();
+  }
+  // suma y descarta los D peores resultados de sc
+  function tally(sc, D, fx) {
+    const order = sc.map((_, i) => i).filter(i => !fx || fx.indexOf(i) < 0).sort((a, b) => sc[b] - sc[a] || a - b);
+    const disc = new Set(order.slice(0, D));
+    let net = 0, total = 0;
+    const kept = [];
+    sc.forEach((v, i) => {
+      total += v;
+      if (!disc.has(i)) { net += v; kept.push(v); }
+    });
+    kept.sort((a, b) => a - b);
+    return { disc, net: r6(net), total: r6(total), kept: kept.map(r6) };
+  }
+  // nd: descartes sobre las pruebas reales. k: pruebas proyectadas (cada una vale la media del regatista
+  // con nd descartes). D: descartes aplicados al conjunto de pruebas reales y proyectadas.
+  // ref: puestos de referencia por r.i (si no, se compara con el orden oficial).
+  function compute(nd, k, D, ref) {
+    k = k || 0;
+    if (D == null) D = nd;
+    const res = rows.map(r => {
+      const b = tally(r.p, nd, r.fx);
+      const base = b.net / (NR - nd);
+      const sc = k ? r.p.concat(Array.from({ length: k }, (_, j) => { const o = ovGet(r, j); return o ? o.v : base; })) : r.p;
+      const t = k ? tally(sc, D, r.fx) : b;
+      return { r, sc, disc: t.disc, net: t.net, total: t.total, kept: t.kept, last: sc[sc.length - 1],
+        base, avg: t.net / (sc.length - (k ? D : nd)) };
+    });
+    res.sort(cmp);
+    res.forEach((x, i) => {
+      x.pos = (i > 0 && same(res[i - 1], x)) ? res[i - 1].pos : i + 1;
+      x.delta = (ref ? ref[x.r.i] : x.r.i + 1) - x.pos;
+    });
+    return res;
+  }
+  // plazas de clasificación por categoría y género 2027
+  const QUOTA = CFG.QUOTA || {};
+  function qualify(res) {
+    const cnt = {};
+    res.forEach(x => {
+      const g = x.r.c27 + x.r.g27;
+      x.grp = g; x.gr = 0; x.q = false;
+      if (QUOTA[g]) { cnt[g] = (cnt[g] || 0) + 1; x.gr = cnt[g]; x.q = cnt[g] <= QUOTA[g]; }
+    });
+    return res;
+  }
+  const CLUB_GROUPS = CFG.GROUPS, MERGE = CFG.MERGE || [];
+  // regatistas y premiados por club y grupo de categoría 2027 (res ya pasó por qualify)
+  function clubStats(res) {
+    const m = new Map();
+    res.forEach(x => {
+      if (!m.has(x.r.club)) m.set(x.r.club, { club: x.r.club, n: 0, q: 0, g: {} });
+      const c = m.get(x.r.club);
+      const key = MERGE.indexOf(x.r.c27) >= 0 ? x.r.c27 : x.grp;
+      const e = c.g[key] || (c.g[key] = { n: 0, q: 0 });
+      c.n++; e.n++;
+      if (x.q) { c.q++; e.q++; }
+    });
+    return Array.from(m.values());
+  }
+  // </logic>
+
+  const NOQ = !Object.keys(QUOTA).length;
+  const state = { cs: NOQ ? 'n' : 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: 'all', club: 'all', c27: 'all', g27: 'all' };
+  const $ = id => document.getElementById(id);
+  const fmt = v => v.toFixed(1).replace('.', ',');
+  const num = v => Number.isInteger(v) ? String(v) : fmt(v);
+  const fmtc = v => v < 10 ? fmt(v) : String(Math.round(v));
+  let refLabel = 'la clasificación oficial';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nameHtml = n => {
+    const i = n.indexOf(', ');
+    return i < 0 ? '<span class="sn">' + esc(n) + '</span>'
+      : '<span class="sn">' + esc(n.slice(0, i)) + '</span>, ' + esc(n.slice(i + 2));
+  };
+  const plural = (n, a, b) => n === 1 ? a : b;
+
+  // filter controls
+  const catOpts = [['all', 'Categorías']].concat(CFG.CATS.map(c => [c, c]));
+  $('cat').innerHTML = catOpts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  $('c27').innerHTML = [['all', CFG.CATLABEL]].concat(CFG.BASES.map(b => [b, b + CFG.INLBL]))
+    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  $('g27').innerHTML = [['all', 'Género' + CFG.YLBL], ['M', 'Chicos (M)'], ['W', 'Chicas (W)']]
+    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  if (!CFG.HAS_GENDER) $('g27').hidden = true;
+  if (!CFG.FILTER_BASE) $('c27').hidden = true;
+  document.documentElement.style.setProperty('--ng', CLUB_GROUPS.length);
+  if (NOQ) { $('cseg').hidden = true; $('app').classList.add('noq'); }
+  const clubs = Array.from(new Set(rows.map(r => r.club))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('club').innerHTML = '<option value="all">Clubes</option>' +
+    clubs.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+
+  const catMatch = c => {
+    const f = state.cat;
+    if (f === 'all') return true;
+    if (f === 'none') return c === '';
+    return /[MW]$/.test(f) ? c === f : c.indexOf(f) === 0;
+  };
+
+  function spark(x) {
+    const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
+    const px = i => n > 1 ? pad + i * (W - 2 * pad) / (n - 1) : W / 2;  // con una sola prueba, punto centrado
+    const py = v => pad + (Math.min(v, MAXP) - 1) / (MAXP - 1) * (H - 2 * pad);
+    const pts = p.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ');
+    const my = py(x.r.mean).toFixed(1);
+    const dots = p.map((v, i) => '<circle class="pt' + (x.disc.has(i) ? ' d' : '') + '" cx="' + px(i).toFixed(1) + '" cy="' + py(v).toFixed(1) + '" r="2.3"/>').join('');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Puestos por prueba, de P1 a P' + n + '">' +
+      '<line class="mean" x1="' + pad + '" x2="' + (W - pad) + '" y1="' + my + '" y2="' + my + '"/>' +
+      '<polyline class="ln" points="' + pts + '"/>' + dots + '</svg>';
+  }
+  function regLabel(r) {
+    const k = r.sd < R1 ? ['e', 'Estable'] : r.sd < R2 ? ['v', 'Variable'] : ['i', 'Irregular'];
+    return '<span class="rl ' + k[0] + '" title="Desviación de ' + r.sd.toFixed(1) + ' puestos entre pruebas">' + k[1] + ' <small>±' + Math.round(r.sd) + '</small></span>';
+  }
+
+  // categoría 2027 activa en los filtros, con el mismo nombre que los grupos del top de clubes (p. ej. Sub16M, Sub11)
+  const catKey = () => state.c27 === 'all' ? '' : state.c27 + (state.g27 === 'all' ? '' : state.g27);
+  function setCat(g) {
+    const p = MERGE.indexOf(g) >= 0 ? [g, ''] : splitCat(g);
+    state.c27 = p[0];
+    state.g27 = p[1] || 'all';
+  }
+  function clubRow(c, rank, maxN, on) {
+    const cells = CLUB_GROUPS.map(g => {
+      const e = c.g[g];
+      if (!e) return '<span class="cc" data-l="' + g + '">–</span>';
+      const on = state.club === c.club && catKey() === g;
+      if (MERGE.indexOf(g) >= 0 || NOQ) return '<span class="cc' + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + (NOQ ? '' : ', sin plazas') + '"><b>' + e.n + '</b></span>';
+      return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'premiado', 'premiados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
+    }).join('');
+    const w = Math.round(c.n / maxN * 100), wq = c.n ? Math.round(c.q / c.n * 100) : 0;
+    return '<button type="button" class="cl' + (c.club === HOME ? ' cg' : '') + (on ? ' on' : '') + '" data-club="' + esc(c.club) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="Filtrar la tabla por este club">' +
+      '<span class="rk">' + rank + '</span>' +
+      '<span class="cn"><span class="cnm">' + esc(c.club) + '</span><span class="cb"><i style="width:' + w + '%"><u style="width:' + wq + '%"></u></i></span></span>' +
+      '<span class="cells">' + cells + '</span>' +
+      '<span class="cs"><span class="ct"><small class="lb">Prem.</small>' + c.q + '</span><span class="creg"><small class="lb">Reg.</small>' + c.n + '</span></span></button>';
+  }
+
+  function cellHtml(x, k) {
+    if (k >= NR) {
+      const pv = x.sc[k], pd = x.disc.has(k), o = ovGet(x.r, k - NR);
+      const shown = o ? num(pv) : fmtc(pv);
+      return '<span class="c pj' + (o ? ' ed' : '') + (pd ? ' d' : '') + '" data-r="P' + (k + 1) + '" data-key="' + esc(x.r.key) + '" data-j="' + (k - NR) + '" data-avg="' + fmt(x.base) + '"' +
+        ' role="button" tabindex="0" title="P' + (k + 1) + (o ? ' editada: ' + num(pv) + ' puntos' + (o.c ? ' (' + o.c + ')' : '') : ' proyectada: ' + fmt(pv) + ' puntos (media)') + (pd ? ', descartada' : '') + '. Toca para escribir el resultado.">' +
+        (pd ? '(' + shown + ')' : shown) + (o && o.c ? '<i class="cd">' + o.c + '</i>' : '') + '</span>';
+    }
+    const v = x.r.p[k], d = x.disc.has(k), code = x.r.codes[k];
+    const h = 5 + Math.round(35 * (MAXP - Math.min(v, MAXP)) / (MAXP - 1));
+    const t = 'P' + (k + 1) + ': ' + v + ' puntos' + (d ? ', descartada' : '') + (code ? ', ' + code : '');
+    return '<span class="c' + (d ? ' d' : '') + '" data-r="P' + (k + 1) + '" style="--h:' + h + '%" title="' + t + '">' +
+      (d ? '(' + v + ')' : v) + (code ? '<i class="cd">' + code + '</i>' : '') + '</span>';
+  }
+
+  function rowHtml(x, showF) {
+    const r = x.r;
+    let mv = '';
+    if (x.delta > 0) mv = '<span class="mv up" title="Sube ' + x.delta + ' ' + plural(x.delta, 'puesto', 'puestos') + ' respecto a ' + refLabel + '">▲' + x.delta + '</span>';
+    else if (x.delta < 0) mv = '<span class="mv down" title="Baja ' + (-x.delta) + ' ' + plural(-x.delta, 'puesto', 'puestos') + ' respecto a ' + refLabel + '">▼' + (-x.delta) + '</span>';
+    const cells = x.sc.map((_, k) => cellHtml(x, k)).join('');
+    return '<article class="row' + (x.pos <= 3 ? ' top' : '') + (r.club === HOME ? ' cg' : '') + '">' +
+      '<div class="pos"><b>' + x.pos + '</b>' + mv + (showF ? '<span class="fp" title="Puesto dentro del filtro">#' + x.fpos + '</span>' : '') + '</div>' +
+      '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Premiado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Premiado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
+      '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span>' + (r.gname ? '<span class="gname">Flota ' + esc(r.gname) + '</span>' : '') + '<span>' + (r.cat || 'Sin categoría') + '</span>' +
+      (CFG.SHOW_ROW_CAT && r.c27 ? '<span class="c27" title="' + CFG.ROWTITLE + '">' + CFG.ROWLBL + r.c27 + r.g27 + '</span>' : '') +
+      (x.q ? '<span class="qc">' + x.gr + 'º ' + x.grp + '</span>' : '') +
+      '</div></div>' +
+      '<div class="races">' + cells + '</div>' +
+      '<div class="reg">' + spark(x) + regLabel(r) + '</div>' +
+      '<div class="sc"><div class="tot"><span class="lbl">Total</span>' + num(x.total) + '</div><div class="net">' + num(x.net) + '</div><div class="avg" title="Puesto medio de las pruebas que cuentan"><span class="lbl">Media</span>' + fmt(x.avg) + '</div></div>' +
+      '</article>';
+  }
+
+  let visible = [], curFiltered = false;
+
+  function render() {
+    const nd = state.nd, k = state.k, N = NR + k;
+    const D = k ? Math.min(state.pd == null ? nd : state.pd, N - 1) : nd;
+    const cur = compute(nd);
+    let ref = null;
+    if (k) { ref = []; cur.forEach(x => { ref[x.r.i] = x.pos; }); }
+    const res = qualify(k ? compute(nd, k, D, ref) : cur);
+    const qn = res.filter(x => x.q).length;
+    if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' están en el podio con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
+    refLabel = k ? 'la clasificación actual' : 'la clasificación oficial';
+
+    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + (NR === 1 ? ' prueba' : ' pruebas');
+
+    // projection controls
+    $('pseg').querySelectorAll('button').forEach(b => {
+      const on = +b.dataset.k === k;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    $('pdwrap').hidden = !k;
+    if (k) {
+      $('pd').innerHTML = Array.from({ length: N }, (_, i) => '<option value="' + i + '"' + (i === D ? ' selected' : '') + '>' + i + ' ' + plural(i, 'descarte', 'descartes') + '</option>').join('');
+    }
+    const ne = nOV(k);
+    $('pedit').hidden = !k || !ne;
+    $('pedtxt').innerHTML = '<b>' + ne + '</b> ' + plural(ne, 'resultado escrito a mano', 'resultados escritos a mano') + ', guardados en este dispositivo.';
+    $('phint').textContent = k
+      ? 'Toca una casilla proyectada (P' + (NR + 1) + (k > 1 ? ' a P' + N : '') + ') para escribir el resultado real: un número o un código como DNC, DNF o UFD (' + (rows.length + 1) + ' puntos). Enter pasa al siguiente regatista. Las que no edites valen la Media del regatista.'
+      : 'Opcional: añade hasta 3 regatas ficticias en las que cada regatista repite su media.';
+    $('app').classList.toggle('wide', k > 0);
+    $('sheet').classList.toggle('projecting', k > 0);
+    $('sheet').style.setProperty('--nc', N);
+    $('sheet').style.setProperty('--ncm', N > 8 ? Math.ceil(N / 2) : N);
+    fit();
+    $('rc').innerHTML = Array.from({ length: N }, (_, i) => '<span>P' + (i + 1) + '</span>').join('');
+
+    // status
+    if (k) {
+      const ch = res.filter(x => x.delta !== 0).length;
+      $('status').innerHTML = '<span>Proyección: +' + k + ' ' + plural(k, 'regata', 'regatas') + ' ' + (nOV(k) ? '(' + nOV(k) + ' ' + plural(nOV(k), 'resultado escrito a mano', 'resultados escritos a mano') + ', el resto con la media)' : 'con la media de cada regatista') + ' y ' + D + ' ' + plural(D, 'descarte', 'descartes') + ' sobre ' + N + ' pruebas. ' +
+        ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la clasificación actual.</span>' +
+        '<button type="button" class="link" data-noproj="1">Quitar proyección</button>';
+    } else if (nd === OFFICIAL) {
+      const ok = res.filter((x, i) => x.net === x.r.net && (x.pos === x.r.i + 1 || (i > 0 && same(res[i - 1], x)))).length;  // un empate exacto cuenta como coincidencia
+      $('status').innerHTML = ok === res.length
+        ? '<span class="ok">✓ Coincide con la clasificación oficial: ' + ok + ' de ' + res.length + ' puestos y puntuaciones netas.</span>'
+        : '<span class="warn">' + (res.length - ok) + ' de ' + res.length + ' filas no coinciden con la clasificación oficial.</span>';
+    } else {
+      const ch = res.filter(x => x.delta !== 0).length;
+      $('status').innerHTML = '<span>' + ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la oficial (' +
+        OFFICIAL + ' ' + plural(OFFICIAL, 'descarte', 'descartes') + ').</span>' +
+        '<button type="button" class="link" data-reset="1">Volver a la oficial</button>';
+    }
+
+    // top de clubes
+    const stats = clubStats(res);
+    const maxN = Math.max.apply(null, stats.map(c => c.n));
+    stats.sort((a, b) => state.cs === 'n'
+      ? b.n - a.n || b.q - a.q || a.club.localeCompare(b.club, 'es')
+      : b.q - a.q || b.n - a.n || a.club.localeCompare(b.club, 'es'));
+    const TOP = 5;
+    const shown = (state.cAll ? stats : stats.slice(0, TOP)).map((c, i) => [c, i + 1]);
+    if (!state.cAll) {
+      const hi = stats.findIndex(c => c.club === HOME);
+      if (hi >= TOP) shown.push([stats[hi], hi + 1]);
+    }
+    $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, state.club === p[0].club)).join('');
+    $('cmore').hidden = stats.length <= TOP;
+    $('cmore').textContent = state.cAll ? 'Ver solo el top ' + TOP : 'Ver los ' + stats.length + ' clubes';
+    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' premiados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
+    $('clhead').querySelectorAll('.chb').forEach(b => b.classList.toggle('on', b.dataset.g === catKey()));
+    $('cseg').querySelectorAll('button').forEach(b => {
+      const on = b.dataset.s === state.cs;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+
+    // filters
+    const q = norm(state.q.trim());
+    const filterOn = state.cat !== 'all' || state.club !== 'all' || state.c27 !== 'all' || state.g27 !== 'all' || state.onlyQ || q !== '';
+    curFiltered = filterOn;
+    const sub = res.filter(x => catMatch(x.r.cat) && (state.club === 'all' || x.r.club === state.club) &&
+      (state.c27 === 'all' || (state.c27 === 'none' ? x.r.c27 === '' : x.r.c27 === state.c27)) &&
+      (state.g27 === 'all' || (state.g27 === 'none' ? x.r.g27 === '' : x.r.g27 === state.g27)) &&
+      (!state.onlyQ || x.q));
+    visible = q ? sub.filter(x => q.split(/\s+/).every(w => x.r.hay.indexOf(w) >= 0)) : sub;
+    visible.forEach((x, k) => { x.fpos = k + 1; });
+
+    $('count').textContent = visible.length + ' de ' + res.length + ' regatistas' + (filterOn ? ' · #n es el puesto dentro del filtro' : '');
+    $('clear').hidden = !filterOn;
+    $('rows').innerHTML = visible.length
+      ? visible.map(x => rowHtml(x, filterOn)).join('')
+      : '<div class="empty">Ningún regatista coincide con la búsqueda.</div>';
+  }
+
+  // En PC, si las pruebas no caben junto al nombre, la fila pasa a formato tarjeta
+  function fit() {
+    const sh = $('sheet'), N = NR + state.k, cw = parseFloat(getComputedStyle(sh).getPropertyValue('--cw')) || 46;
+    const need = 76 + 180 + N * (cw + 6) - 6 + 112 + 58 + 62 + 62 + 6 * 14 + 28;
+    sh.classList.toggle('stack', window.innerWidth >= 820 && sh.clientWidth < need);
+  }
+  window.addEventListener('resize', fit);
+
+  function setNd(n) {
+    state.nd = n;
+    state.pd = null;
+    $('seg').querySelectorAll('button').forEach(b => {
+      const on = +b.dataset.n === n;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    render();
+  }
+
+  $('seg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) setNd(+b.dataset.n);
+  });
+  $('seg').addEventListener('keydown', e => {
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+    if (keys.indexOf(e.key) < 0) return;
+    e.preventDefault();
+    const d = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+    setNd(Math.min(NR - 1, Math.max(0, state.nd + d)));
+    const on = $('seg').querySelector('[aria-checked="true"]');
+    if (on) on.focus();
+  });
+  $('status').addEventListener('click', e => {
+    if (e.target.closest('[data-reset]')) setNd(OFFICIAL);
+    if (e.target.closest('[data-noproj]')) setK(0);
+  });
+  // --- edición de resultados proyectados ---
+  let editing = null;
+  function parseVal(t) {
+    t = t.trim().toUpperCase().replace(',', '.');
+    if (!t) return null;
+    if (/^\d+(\.\d+)?$/.test(t)) { const v = +t; return v > 0 ? { v: v } : undefined; }
+    if (CODES.indexOf(t) >= 0) return { v: rows.length + 1, c: t };
+    return undefined;
+  }
+  function commit(cell, input) {
+    const key = cell.dataset.key, j = +cell.dataset.j, v = parseVal(input.value);
+    if (v === undefined) return false;
+    if (v === null) { if (OV[key]) { delete OV[key][j]; if (!Object.keys(OV[key]).length) delete OV[key]; } }
+    else { (OV[key] = OV[key] || {})[j] = v; }
+    saveOV();
+    cell.classList.toggle('ed', !!v);
+    cell.innerHTML = v ? num(v.v) + (v.c ? '<i class="cd">' + v.c + '</i>' : '') : cell.dataset.avg;
+    return true;
+  }
+  function openEditor(cell) {
+    if (!cell) return;
+    const o = (OV[cell.dataset.key] || {})[cell.dataset.j];
+    editing = cell;
+    cell.innerHTML = '<input type="text" inputmode="text" autocomplete="off" enterkeyhint="next" aria-label="Resultado ' + cell.dataset.r + '" placeholder="' + cell.dataset.avg + '" value="' + (o ? (o.c || o.v) : '') + '">';
+    const input = cell.querySelector('input');
+    input.focus(); input.select();
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        if (!commit(cell, input)) { input.classList.add('bad'); input.select(); return; }
+        const rowsEl = [...$('rows').querySelectorAll('.row')];
+        const i = rowsEl.indexOf(cell.closest('.row'));
+        const next = rowsEl[i + (e.shiftKey ? -1 : 1)];
+        editing = null;
+        if (next) openEditor(next.querySelector('.c.pj[data-j="' + cell.dataset.j + '"]')); else render();
+      } else if (e.key === 'Escape') { editing = null; render(); }
+    });
+    input.addEventListener('blur', () => {
+      if (editing !== cell) return;
+      commit(cell, input);
+      editing = null;
+      setTimeout(() => { if (!editing) render(); }, 0);
+    });
+  }
+  $('rows').addEventListener('click', e => {
+    const cell = e.target.closest('.c.pj');
+    if (cell && !cell.querySelector('input')) openEditor(cell);
+  });
+  $('rows').addEventListener('keydown', e => {
+    const cell = e.target.closest && e.target.closest('.c.pj');
+    if (cell && e.target === cell && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEditor(cell); }
+  });
+  // tocar fuera de la casilla también cierra la edición y recalcula
+  document.addEventListener('pointerdown', e => {
+    if (!editing || editing.contains(e.target)) return;
+    const cell = editing, input = cell.querySelector('input');
+    editing = null;
+    if (input) commit(cell, input);
+    setTimeout(() => { if (!editing) render(); }, 0);
+  });
+  $('pclear').addEventListener('click', () => {
+    const n = nOV(NR + 3);
+    if (n && window.confirm('¿Borrar los ' + n + ' resultados escritos a mano en esta regata?')) { OV = {}; saveOV(); render(); }
+  });
+
+  // Top de clubes opcional: se muestra u oculta y se recuerda en este dispositivo (por defecto, oculto)
+  function setClubs(open) {
+    $('clubs').classList.toggle('closed', !open);
+    $('ctog').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('ctogt').textContent = open ? 'Ocultar' : 'Mostrar';
+  }
+  let clubsOpen = false;
+  try { clubsOpen = localStorage.getItem('top-clubes') === '1'; } catch (e) {}
+  setClubs(clubsOpen);
+  $('ctog').addEventListener('click', () => {
+    clubsOpen = !clubsOpen;
+    setClubs(clubsOpen);
+    try { localStorage.setItem('top-clubes', clubsOpen ? '1' : '0'); } catch (e) {}
+  });
+
+  function setK(k) {
+    state.k = k;
+    if (state.pd != null) state.pd = Math.min(state.pd, NR + k - 1);
+    render();
+  }
+  $('pseg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) setK(+b.dataset.k);
+  });
+  $('pd').addEventListener('change', e => { state.pd = +e.target.value; render(); });
+  $('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+  $('cat').addEventListener('change', e => { state.cat = e.target.value; render(); });
+  $('club').addEventListener('change', e => { state.club = e.target.value; render(); });
+  $('c27').addEventListener('change', e => { state.c27 = e.target.value; render(); });
+  $('g27').addEventListener('change', e => { state.g27 = e.target.value; render(); });
+  $('cseg').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) { state.cs = b.dataset.s; render(); }
+  });
+  $('cmore').addEventListener('click', () => { state.cAll = !state.cAll; render(); });
+  function syncSelects() { $('club').value = state.club; $('c27').value = state.c27; $('g27').value = state.g27; }
+  $('clhead').addEventListener('click', e => {
+    const b = e.target.closest('.chb');
+    if (!b) return;
+    if (catKey() === b.dataset.g) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(b.dataset.g);
+    syncSelects();
+    render();
+  });
+  $('clist').addEventListener('click', e => {
+    const b = e.target.closest('.cl');
+    if (!b) return;
+    const cell = e.target.closest('.cc[data-g]');
+    if (cell) {
+      const same = state.club === b.dataset.club && catKey() === cell.dataset.g;
+      state.club = b.dataset.club;
+      if (same) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(cell.dataset.g);
+      syncSelects();
+      render();
+      return;
+    }
+    state.club = state.club === b.dataset.club ? 'all' : b.dataset.club;
+    $('club').value = state.club;
+    render();
+  });
+  $('onlyq').addEventListener('change', e => { state.onlyQ = e.target.checked; render(); });
+  $('clear').addEventListener('click', () => {
+    state.onlyQ = false; $('onlyq').checked = false;
+    state.q = ''; state.cat = 'all'; state.club = 'all'; state.c27 = 'all'; state.g27 = 'all';
+    $('q').value = ''; $('cat').value = 'all'; $('club').value = 'all'; $('c27').value = 'all'; $('g27').value = 'all';
+    render();
+  });
+
+  // copy the visible ranking as tab-separated text (plain numbers, so Sheets reads them as numbers)
+  function tsv() {
+    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat ' + CFG.YEAR, 'Género ' + CFG.YEAR].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Premiado']));
+    const n2 = v => Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',');
+    const lines = visible.map(x => (curFiltered ? [x.fpos] : []).concat([
+      x.pos, x.r.sail, x.r.name, x.r.club, x.r.cat, x.r.c27, x.r.g27,
+      x.sc.map(n2), n2(x.total), n2(x.net), x.avg.toFixed(2).replace('.', ','),
+      Array.from(x.disc).sort((a, b) => a - b).map(k => 'P' + (k + 1)).join(' '), x.q ? 'Sí' : ''
+    ]).join('\t'));
+    return [head.join('\t')].concat(lines).join('\n');
+  }
+  $('copy').addEventListener('click', () => {
+    const text = tsv();
+    const btn = $('copy');
+    const done = () => {
+      $('copyfb').hidden = true;
+      btn.textContent = 'Tabla copiada';
+      setTimeout(() => { btn.textContent = 'Copiar tabla'; }, 2000);
+    };
+    const fallback = () => {
+      const box = $('copybox');
+      $('copyfb').hidden = false;
+      box.value = text;
+      box.focus();
+      box.select();
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (err) {
+      fallback();
+    }
+  });
+
+  setNd(OFFICIAL);
+})();
+</script>
+
+
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}</script>
+</body></html>
