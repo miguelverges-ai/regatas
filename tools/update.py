@@ -102,6 +102,9 @@ def read_event(url):
     return {'url': url, 'title': title, 'updated': upd.group(1) if upd else '', 'fleets': fleets}
 
 
+FINAL_FLEETS = {'ORO', 'PLATA', 'BRONCE', 'ESMERALDA', 'GOLD', 'SILVER', 'BRONZE', 'EMERALD', 'DIAMANTE', 'DIAMOND'}
+
+
 def read_cyberaltura(url, shown_url=None):
     url = re.sub(r'([?&])ln=\w+', r'\1ln=sp', url) if 'ln=' in url else url + ('&' if '?' in url else '?') + 'ln=sp'
     page = get(url)
@@ -119,6 +122,8 @@ def read_cyberaltura(url, shown_url=None):
     head = [text(h).upper() for h in re.findall(r'<th\b[^>]*>([\s\S]*?)</th>', t)]
     ix = lambda name: next((i for i, h in enumerate(head) if h.startswith(name)), None)
     i_boat, i_club, i_cat, i_tot, i_net = ix('BARCO'), ix('CLUB'), ix('DIVISI'), ix('TOTAL'), ix('NETO')
+    if i_tot is None:
+        raise RuntimeError('La tabla de %s no tiene columna Total' % url)
     first = (ix('DIVISI') if ix('DIVISI') is not None else ix('CLUB')) + 1
     race_names = head[first:i_tot]
     rows, gnames = [], {}
@@ -144,6 +149,8 @@ def read_cyberaltura(url, shown_url=None):
                 codes[str(k)] = '–'
         num = lambda c: (lambda v: float(v) if '.' in v else int(v))(text(c).replace(',', '.').split()[0])
         gi, gn = (int(g.group(1)), html.unescape(g.group(2))) if g else (0, '')
+        if norm_txt(gn) not in FINAL_FLEETS:  # colores de la fase clasificatoria: no ordenan el ranking
+            gi, gn = 0, ''
         if gi:
             gnames[gi] = gn
         rows.append({
@@ -153,7 +160,7 @@ def read_cyberaltura(url, shown_url=None):
             'club': text(tds[i_club][1]) if i_club is not None else '',
             'cat': norm_cat(text(tds[i_cat][1])) if i_cat is not None else '',
             'races': races, 'codes': codes, 'struck': struck,
-            'total': num(tds[i_tot][1]), 'net': num(tds[i_net][1]), 'group': gi, 'group_name': gn,
+            'total': num(tds[i_tot][1]), 'net': num(tds[i_net if i_net is not None else i_tot][1]), 'group': gi, 'group_name': gn,
         })
     fleet = {'rows': rows, 'race_names': race_names, 'label': label, 'pdf': ''}
     return {'url': shown_url or url, 'title': title.group(1) if title else label,
@@ -171,7 +178,7 @@ def surname_first(n):
 
 def norm_cat(c):
     """Unifica nombres de categoría según config.json (p. ej. u15M -> Sub16M)."""
-    c = c.replace(' ', '')
+    c = c.replace(' ', '').replace('-', '')
     m = re.match(r'^(.*?)([MWF]?)$', c)
     base, g = m.group(1), m.group(2).replace('F', 'W')  # F (femenino) = W
     base = re.sub(r'^SUB', 'Sub', base)
