@@ -221,6 +221,15 @@ h1 {
 .c.pj { background: var(--accent-soft); border: 1px dashed var(--accent); color: var(--accent); font-style: italic; font-size: 11px; font-weight: 600; }
 .c.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
 .c.pj.d { background: transparent; border: 1px dashed var(--line-strong); color: var(--muted); font-weight: 400; }
+.c.pj { cursor: pointer; }
+.c.pj:hover, .c.pj:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.c.pj.ed { background: var(--surface); border: 2px solid var(--accent); color: var(--ink); font-style: normal; font-size: 13px; }
+.c.pj.ed.d { border-style: dashed; color: var(--muted); }
+.c.pj input { width: 100%; height: 100%; min-height: 30px; box-sizing: border-box; padding: 0 2px; border: 0; border-radius: 6px; background: var(--surface); color: var(--ink); font: 600 14px var(--f-mono); text-align: center; }
+.c.pj input.bad { outline: 2px solid var(--down); }
+.c.pj input::placeholder { color: var(--muted); font-style: italic; font-weight: 400; }
+.pedit { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+.pedit b { color: var(--ink); }
 .sc { display: contents; }
 .tot, .net { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .tot { color: var(--muted); font-size: 14px; }
@@ -376,6 +385,7 @@ h1 {
       <button type="button" role="radio" data-k="3" aria-label="3 regatas proyectadas">+3</button>
     </div>
     <p class="phint" id="phint"></p>
+    <p class="pedit" id="pedit" hidden><span id="pedtxt"></span><button type="button" class="link" id="pclear">Borrar resultados editados</button></p>
   </div>
 
   <div class="qrow">
@@ -435,6 +445,7 @@ h1 {
   </div>
 
   <ul class="notes">
+    <li>Resultados a mano: con la proyección activada puedes tocar cualquier prueba proyectada y escribir el resultado real (número o código: DNC, DNS, DNF, RET, UFD, BFD, DSQ, OCS, DNE y RAF valen inscritos + 1). Así puedes simular la clasificación justo al acabar la regata, sin esperar a la publicación oficial. Se guardan solo en este dispositivo y se borran solos cuando la web publica nuevas pruebas.</li>
     <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
     <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
     <li>Las categorías y el género salen de la propia web de la regata.</li>
@@ -452,7 +463,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:27.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:31.</p>
 </div>
 
 <script>
@@ -499,6 +510,17 @@ h1 {
     hay: norm([d[1], d[2], d[3], d[0], 'esp ' + d[0], normCat(d[4])].join(' '))
   }));
 
+  // Resultados escritos a mano en las pruebas proyectadas. Se guardan en este dispositivo, por regata.
+  // Si la web publica nuevas pruebas (cambia NR), las ediciones anteriores dejan de valer y se descartan.
+  const OVK = 'proy:' + location.pathname;
+  let OV = {};
+  try { const o = JSON.parse(localStorage.getItem(OVK) || 'null'); if (o && o.nr === NR) OV = o.d || {}; } catch (e) {}
+  function saveOV() { try { localStorage.setItem(OVK, JSON.stringify({ nr: NR, d: OV })); } catch (e) {} }
+  const ovGet = (r, j) => (OV[r.key] || {})[j];
+  const nOV = k => Object.values(OV).reduce((a, o) => a + Object.keys(o).filter(j => +j < k).length, 0);
+  const CODES = ['DNC', 'DNS', 'DNF', 'RET', 'UFD', 'BFD', 'DSQ', 'OCS', 'DNE', 'RAF'];
+  rows.forEach(r => { r.key = r.sail + '|' + r.name; });
+
   const r6 = v => Math.round(v * 1e6) / 1e6;
   function cmp(a, b) {
     if (a.r.grp !== b.r.grp) return a.r.grp - b.r.grp;
@@ -534,7 +556,7 @@ h1 {
     const res = rows.map(r => {
       const b = tally(r.p, nd, r.fx);
       const base = b.net / (NR - nd);
-      const sc = k ? r.p.concat(Array(k).fill(base)) : r.p;
+      const sc = k ? r.p.concat(Array.from({ length: k }, (_, j) => { const o = ovGet(r, j); return o ? o.v : base; })) : r.p;
       const t = k ? tally(sc, D, r.fx) : b;
       return { r, sc, disc: t.disc, net: t.net, total: t.total, kept: t.kept, last: sc[sc.length - 1],
         base, avg: t.net / (sc.length - (k ? D : nd)) };
@@ -651,9 +673,11 @@ h1 {
 
   function cellHtml(x, k) {
     if (k >= NR) {
-      const pv = x.sc[k], pd = x.disc.has(k);
-      return '<span class="c pj' + (pd ? ' d' : '') + '" data-r="P' + (k + 1) + '" title="P' + (k + 1) + ' proyectada: ' + fmt(pv) + ' puntos (media)' + (pd ? ', descartada' : '') + '">' +
-        (pd ? '(' + fmtc(pv) + ')' : fmtc(pv)) + '</span>';
+      const pv = x.sc[k], pd = x.disc.has(k), o = ovGet(x.r, k - NR);
+      const shown = o ? num(pv) : fmtc(pv);
+      return '<span class="c pj' + (o ? ' ed' : '') + (pd ? ' d' : '') + '" data-r="P' + (k + 1) + '" data-key="' + esc(x.r.key) + '" data-j="' + (k - NR) + '" data-avg="' + fmt(x.base) + '"' +
+        ' role="button" tabindex="0" title="P' + (k + 1) + (o ? ' editada: ' + num(pv) + ' puntos' + (o.c ? ' (' + o.c + ')' : '') : ' proyectada: ' + fmt(pv) + ' puntos (media)') + (pd ? ', descartada' : '') + '. Toca para escribir el resultado.">' +
+        (pd ? '(' + shown + ')' : shown) + (o && o.c ? '<i class="cd">' + o.c + '</i>' : '') + '</span>';
     }
     const v = x.r.p[k], d = x.disc.has(k), code = x.r.codes[k];
     const h = 5 + Math.round(35 * (MAXP - Math.min(v, MAXP)) / (MAXP - 1));
@@ -706,8 +730,11 @@ h1 {
     if (k) {
       $('pd').innerHTML = Array.from({ length: N }, (_, i) => '<option value="' + i + '"' + (i === D ? ' selected' : '') + '>' + i + ' ' + plural(i, 'descarte', 'descartes') + '</option>').join('');
     }
+    const ne = nOV(k);
+    $('pedit').hidden = !k || !ne;
+    $('pedtxt').innerHTML = '<b>' + ne + '</b> ' + plural(ne, 'resultado escrito a mano', 'resultados escritos a mano') + ', guardados en este dispositivo.';
     $('phint').textContent = k
-      ? 'Cada regata proyectada (P' + (NR + 1) + (k > 1 ? ' a P' + N : '') + ') vale la Media del regatista. Con los mismos descartes que ahora el orden no cambia; sube los descartes de la proyección para ver el efecto.'
+      ? 'Toca una casilla proyectada (P' + (NR + 1) + (k > 1 ? ' a P' + N : '') + ') para escribir el resultado real: un número o un código como DNC, DNF o UFD (' + (rows.length + 1) + ' puntos). Enter pasa al siguiente regatista. Las que no edites valen la Media del regatista.'
       : 'Opcional: añade hasta 3 regatas ficticias en las que cada regatista repite su media.';
     $('app').classList.toggle('wide', k > 0);
     $('sheet').classList.toggle('projecting', k > 0);
@@ -719,7 +746,7 @@ h1 {
     // status
     if (k) {
       const ch = res.filter(x => x.delta !== 0).length;
-      $('status').innerHTML = '<span>Proyección: +' + k + ' ' + plural(k, 'regata', 'regatas') + ' con la media de cada regatista y ' + D + ' ' + plural(D, 'descarte', 'descartes') + ' sobre ' + N + ' pruebas. ' +
+      $('status').innerHTML = '<span>Proyección: +' + k + ' ' + plural(k, 'regata', 'regatas') + ' ' + (nOV(k) ? '(' + nOV(k) + ' ' + plural(nOV(k), 'resultado escrito a mano', 'resultados escritos a mano') + ', el resto con la media)' : 'con la media de cada regatista') + ' y ' + D + ' ' + plural(D, 'descarte', 'descartes') + ' sobre ' + N + ' pruebas. ' +
         ch + ' de ' + res.length + ' regatistas cambian de puesto frente a la clasificación actual.</span>' +
         '<button type="button" class="link" data-noproj="1">Quitar proyección</button>';
     } else if (nd === OFFICIAL) {
@@ -811,6 +838,63 @@ h1 {
     if (e.target.closest('[data-reset]')) setNd(OFFICIAL);
     if (e.target.closest('[data-noproj]')) setK(0);
   });
+  // --- edición de resultados proyectados ---
+  let editing = null;
+  function parseVal(t) {
+    t = t.trim().toUpperCase().replace(',', '.');
+    if (!t) return null;
+    if (/^\d+(\.\d+)?$/.test(t)) { const v = +t; return v > 0 ? { v: v } : undefined; }
+    if (CODES.indexOf(t) >= 0) return { v: rows.length + 1, c: t };
+    return undefined;
+  }
+  function commit(cell, input) {
+    const key = cell.dataset.key, j = +cell.dataset.j, v = parseVal(input.value);
+    if (v === undefined) return false;
+    if (v === null) { if (OV[key]) { delete OV[key][j]; if (!Object.keys(OV[key]).length) delete OV[key]; } }
+    else { (OV[key] = OV[key] || {})[j] = v; }
+    saveOV();
+    cell.classList.toggle('ed', !!v);
+    cell.innerHTML = v ? num(v.v) + (v.c ? '<i class="cd">' + v.c + '</i>' : '') : cell.dataset.avg;
+    return true;
+  }
+  function openEditor(cell) {
+    if (!cell) return;
+    const o = (OV[cell.dataset.key] || {})[cell.dataset.j];
+    editing = cell;
+    cell.innerHTML = '<input type="text" inputmode="text" autocomplete="off" enterkeyhint="next" aria-label="Resultado ' + cell.dataset.r + '" placeholder="' + cell.dataset.avg + '" value="' + (o ? (o.c || o.v) : '') + '">';
+    const input = cell.querySelector('input');
+    input.focus(); input.select();
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        if (!commit(cell, input)) { input.classList.add('bad'); input.select(); return; }
+        const rowsEl = [...$('rows').querySelectorAll('.row')];
+        const i = rowsEl.indexOf(cell.closest('.row'));
+        const next = rowsEl[i + (e.shiftKey ? -1 : 1)];
+        editing = null;
+        if (next) openEditor(next.querySelector('.c.pj[data-j="' + cell.dataset.j + '"]')); else render();
+      } else if (e.key === 'Escape') { editing = null; render(); }
+    });
+    input.addEventListener('blur', () => {
+      if (editing !== cell) return;
+      commit(cell, input);
+      editing = null;
+      setTimeout(() => { if (!editing) render(); }, 0);
+    });
+  }
+  $('rows').addEventListener('click', e => {
+    const cell = e.target.closest('.c.pj');
+    if (cell && !cell.querySelector('input')) openEditor(cell);
+  });
+  $('rows').addEventListener('keydown', e => {
+    const cell = e.target.closest && e.target.closest('.c.pj');
+    if (cell && e.target === cell && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEditor(cell); }
+  });
+  $('pclear').addEventListener('click', () => {
+    const n = nOV(NR + 3);
+    if (n && window.confirm('¿Borrar los ' + n + ' resultados escritos a mano en esta regata?')) { OV = {}; saveOV(); render(); }
+  });
+
   function setK(k) {
     state.k = k;
     if (state.pd != null) state.pd = Math.min(state.pd, NR + k - 1);
