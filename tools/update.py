@@ -559,7 +559,10 @@ def main():
 
 def write_index(regs):
     tpl = open(os.path.join(ROOT, 'tools', 'assets', 'index.html'), encoding='utf8').read()
-    data = json.dumps({'read_at': NOW.strftime('%d/%m/%Y %H:%M'), 'regatas': regs}, ensure_ascii=False).replace('<', '\\u003c')
+    data = json.dumps({'read_at': NOW.strftime('%d/%m/%Y %H:%M'), 'regatas': regs,
+                       'sheet': 'https://docs.google.com/spreadsheets/d/%s/edit' % CFG['sheet_id'],
+                       'repo': os.environ.get('GITHUB_REPOSITORY') or CFG.get('repo', 'miguelverges-ai/regatas'),
+                       'workflow': 'actualizar.yml'}, ensure_ascii=False).replace('<', '\\u003c')
     open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf8').write(tpl.replace('/*DATA*/null', data, 1))
 
 
