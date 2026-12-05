@@ -75,6 +75,8 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
 .panel input { width: 100%; height: 40px; margin: 4px 0 10px; padding: 0 10px; font: 13px var(--f-mono); color: inherit; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; }
 .panel .row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .panel a { color: var(--accent); }
+.appupd { margin: 8px 0 0; display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px var(--f-mono); }
+.appupd:empty { display: none; }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
 .foot { margin-top: 22px; color: var(--muted); font-size: 13px; max-width: 62ch; }
 .foot p { margin: 0 0 6px; }
@@ -87,6 +89,7 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
     <p class="eyebrow">Federación Balear de Vela</p>
     <h1>Descartes de regatas</h1>
     <p class="sub" id="sub"></p>
+    <p class="appupd" id="appupd"></p>
     <div class="acts">
       <a class="btn" id="sheet" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Añadir regata</a>
       <button type="button" class="btn pri" id="upd"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg><span>Actualizar resultados</span></button>
@@ -130,6 +133,10 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
   const regs = (DATA && DATA.regatas) || [];
   $('sub').textContent = regs.length + (regs.length === 1 ? ' regata' : ' regatas');
   $('read').textContent = DATA ? 'Última lectura de la hoja y las webs: ' + DATA.read_at + '.' : '';
+  if (DATA && DATA.read_at) {
+    const p = DATA.read_at.split(' ');
+    $('appupd').textContent = 'Actualizado el ' + p[0] + (p[1] ? ' a las ' + p[1] : '');
+  }
 
   function card(r) {
     const isLast = r.pages.some(p => p.file === last);

@@ -490,6 +490,9 @@ def build_page(reg, fleet, events, combined, many_fleets):
             '<link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">')
     page = page.replace('<title>', head + '<title>', 1)
     page = page.replace('<header>', '<header>\n    <a class="back" href="../">← Todas las regatas</a>', 1)
+    stamp = '<p class="appupd">Actualizado el %s a las %s</p>' % (NOW.strftime('%d/%m/%Y'), NOW.strftime('%H:%M'))
+    page = re.sub(r'(<p class="sub">[\s\S]*?</p>)', lambda m: m.group(1) + '\n    ' + stamp, page, count=1)
+    page = page.replace('</style>', '.appupd{margin:6px 0 0;display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:600 12px var(--f-mono)}\n</style>', 1)
     page = page.replace('</style>', '.back{display:inline-block;margin-bottom:10px;color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}\n</style>', 1)
     page = page.replace('</body></html>', "<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(function(){});}</script>\n</body></html>")
     return page
