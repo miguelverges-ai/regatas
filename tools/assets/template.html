@@ -862,6 +862,14 @@ h1 {
     const cell = e.target.closest && e.target.closest('.c.pj');
     if (cell && e.target === cell && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openEditor(cell); }
   });
+  // tocar fuera de la casilla también cierra la edición y recalcula
+  document.addEventListener('pointerdown', e => {
+    if (!editing || editing.contains(e.target)) return;
+    const cell = editing, input = cell.querySelector('input');
+    editing = null;
+    if (input) commit(cell, input);
+    setTimeout(() => { if (!editing) render(); }, 0);
+  });
   $('pclear').addEventListener('click', () => {
     const n = nOV(NR + 3);
     if (n && window.confirm('¿Borrar los ' + n + ' resultados escritos a mano en esta regata?')) { OV = {}; saveOV(); render(); }
