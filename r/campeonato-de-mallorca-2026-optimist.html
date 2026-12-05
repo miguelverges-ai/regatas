@@ -475,7 +475,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist - TROFEU COLONYA 2026</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder + Campeonato de Mallorca Optimist - TROFEU COLONYA 2026. Actualización de la web: 01/10/2026 13:30:43, 28/09/2026 9:59:33. 11 pruebas, 2 descartes. Leído el 05/12/2026 16:11.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder + Campeonato de Mallorca Optimist - TROFEU COLONYA 2026. Actualización de la web: 01/10/2026 13:30:43, 28/09/2026 9:59:33. 11 pruebas, 2 descartes. Leído el 05/12/2026 16:12.</p>
 </div>
 
 <script>
@@ -746,7 +746,7 @@ h1 {
 
   function spark(x) {
     const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
-    const px = i => pad + i * (W - 2 * pad) / (n - 1);
+    const px = i => n > 1 ? pad + i * (W - 2 * pad) / (n - 1) : W / 2;  // con una sola prueba, punto centrado
     const py = v => pad + (Math.min(v, MAXP) - 1) / (MAXP - 1) * (H - 2 * pad);
     const pts = p.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ');
     const my = py(x.r.mean).toFixed(1);
@@ -830,7 +830,7 @@ h1 {
     if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' están en el podio con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
     refLabel = k ? 'la clasificación actual' : 'el ranking combinado';
 
-    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + ' pruebas';
+    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + (NR === 1 ? ' prueba' : ' pruebas');
 
     // projection controls
     $('pseg').querySelectorAll('button').forEach(b => {
