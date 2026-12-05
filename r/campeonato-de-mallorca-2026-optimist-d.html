@@ -111,6 +111,12 @@ h1 {
 .clubs-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .clubs h2 { margin: 0; font-family: var(--f-head); font-size: 16px; font-weight: 700; }
 .clubs-hd p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
+.ctog { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.ctog::before { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(45deg); margin: -4px 2px 0 2px; transition: transform .15s; }
+.ctog .sh { font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.clubs.closed .ctog::before { transform: rotate(-45deg); margin-top: 0; }
+.clubs.closed { padding-bottom: 12px; }
+.clubs.closed > :not(.clubs-hd), .clubs.closed #cseg, .clubs.closed #clsub { display: none !important; }
 .clubs .seg button { width: auto; height: 34px; padding: 0 12px; font-family: var(--f-body); font-size: 13px; font-weight: 600; }
 .cl-head, .cl { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--ng, 5), 58px) 62px 46px; column-gap: 8px; align-items: center; }
 .cl-head { margin-top: 10px; padding: 6px 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; text-align: center; }
@@ -396,7 +402,7 @@ h1 {
   <section class="clubs" id="clubs" aria-labelledby="clt">
     <div class="clubs-hd">
       <div>
-        <h2 id="clt">Top de clubes</h2>
+        <button type="button" class="ctog" id="ctog" aria-expanded="true" aria-controls="clist"><h2 id="clt">Top de clubes</h2><span class="sh" id="ctogt">Ocultar</span></button>
         <p id="clsub"></p>
       </div>
       <div class="seg" id="cseg" role="radiogroup" aria-label="Ordenar clubes por">
@@ -463,7 +469,7 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 12:59.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 13:03.</p>
 </div>
 
 <script>
@@ -901,6 +907,21 @@ h1 {
   $('pclear').addEventListener('click', () => {
     const n = nOV(NR + 3);
     if (n && window.confirm('¿Borrar los ' + n + ' resultados escritos a mano en esta regata?')) { OV = {}; saveOV(); render(); }
+  });
+
+  // Top de clubes opcional: se muestra u oculta y se recuerda en este dispositivo (por defecto, oculto)
+  function setClubs(open) {
+    $('clubs').classList.toggle('closed', !open);
+    $('ctog').setAttribute('aria-expanded', open ? 'true' : 'false');
+    $('ctogt').textContent = open ? 'Ocultar' : 'Mostrar';
+  }
+  let clubsOpen = false;
+  try { clubsOpen = localStorage.getItem('top-clubes') === '1'; } catch (e) {}
+  setClubs(clubsOpen);
+  $('ctog').addEventListener('click', () => {
+    clubsOpen = !clubsOpen;
+    setClubs(clubsOpen);
+    try { localStorage.setItem('top-clubes', clubsOpen ? '1' : '0'); } catch (e) {}
   });
 
   function setK(k) {
