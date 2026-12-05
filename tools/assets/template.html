@@ -612,7 +612,7 @@ h1 {
 
   function spark(x) {
     const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
-    const px = i => pad + i * (W - 2 * pad) / (n - 1);
+    const px = i => n > 1 ? pad + i * (W - 2 * pad) / (n - 1) : W / 2;  // con una sola prueba, punto centrado
     const py = v => pad + (Math.min(v, MAXP) - 1) / (MAXP - 1) * (H - 2 * pad);
     const pts = p.map((v, i) => px(i).toFixed(1) + ',' + py(v).toFixed(1)).join(' ');
     const my = py(x.r.mean).toFixed(1);
@@ -696,7 +696,7 @@ h1 {
     if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' clasifican con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
     refLabel = k ? 'la clasificación actual' : 'la clasificación oficial';
 
-    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + ' pruebas';
+    $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + (NR === 1 ? ' prueba' : ' pruebas');
 
     // projection controls
     $('pseg').querySelectorAll('button').forEach(b => {
