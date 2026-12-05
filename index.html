@@ -56,6 +56,25 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
 .fm { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
 .wa { color: var(--warn); font-weight: 600; }
 .go { font-size: 20px; color: var(--accent); }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font: 600 14px var(--f-body);
+  text-decoration: none; cursor: pointer;
+}
+.btn.pri { background: var(--accent); color: var(--accent-ink); }
+.btn:disabled { opacity: .6; cursor: default; }
+.btn svg { width: 16px; height: 16px; }
+.spin svg { animation: sp 1s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.upd { margin: 10px 0 0; font-size: 13px; color: var(--muted); min-height: 1.2em; }
+.upd.ok { color: var(--accent); } .upd.err { color: var(--down); }
+.panel { margin-top: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; max-width: 640px; font-size: 13.5px; }
+.panel h2 { margin: 0 0 6px; font: 700 15px var(--f-head); }
+.panel ol { margin: 6px 0 10px; padding-left: 20px; } .panel li + li { margin-top: 4px; }
+.panel input { width: 100%; height: 40px; margin: 4px 0 10px; padding: 0 10px; font: 13px var(--f-mono); color: inherit; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; }
+.panel .row2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.panel a { color: var(--accent); }
 .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
 .foot { margin-top: 22px; color: var(--muted); font-size: 13px; max-width: 62ch; }
 .foot p { margin: 0 0 6px; }
@@ -68,6 +87,29 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
     <p class="eyebrow">Federación Balear de Vela</p>
     <h1>Descartes de regatas</h1>
     <p class="sub" id="sub"></p>
+    <div class="acts">
+      <a class="btn" id="sheet" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>Añadir regata</a>
+      <button type="button" class="btn pri" id="upd"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg><span>Actualizar resultados</span></button>
+    </div>
+    <p class="upd" id="updmsg" role="status" aria-live="polite"></p>
+    <div class="panel" id="tokpanel" hidden>
+      <h2>Actualizar con un toque</h2>
+      <p style="margin:0">Ahora el botón abre GitHub y allí pulsas <b>Run workflow</b>. Para lanzarlo directamente desde aquí, guarda una vez en este dispositivo un token de GitHub que solo pueda lanzar este proceso:</p>
+      <ol>
+        <li>Abre <a id="toklink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">crear token de GitHub</a> (con tu sesión iniciada).</li>
+        <li>Nombre: <i>regatas</i>. Caducidad: la que quieras (p. ej. 1 año).</li>
+        <li><b>Repository access</b>: <i>Only select repositories</i> → <b id="reponame"></b>.</li>
+        <li><b>Permissions</b> → <b>Actions</b>: <i>Read and write</i>. Nada más.</li>
+        <li>Pulsa <b>Generate token</b>, cópialo y pégalo aquí.</li>
+      </ol>
+      <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Token de GitHub">
+      <div class="row2">
+        <button type="button" class="btn pri" id="toksave">Guardar en este dispositivo</button>
+        <a class="btn" id="ghopen" target="_blank" rel="noopener">Abrir GitHub sin token</a>
+        <button type="button" class="btn" id="tokclose">Cerrar</button>
+      </div>
+      <p style="margin:10px 0 0;color:var(--muted)">El token se guarda solo en este navegador y solo se envía a GitHub. Puedes borrarlo aquí o anularlo en GitHub cuando quieras.</p>
+    </div>
   </header>
   <input id="q" type="search" placeholder="Buscar regata" aria-label="Buscar regata">
   <ul class="list" id="list"></ul>
@@ -79,7 +121,7 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
 </div>
 <script>
 (function () {
-  const DATA = {"read_at": "05/12/2026 11:33", "regatas": [{"name": "Campeonato Baleares 2026 /2027", "urls": ["https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/finals-escolars-2026-ix-trofeo-mestre-rafel"], "pages": [{"file": "r/campeonato-baleares-2026-2027.html", "fleet": "Optimist", "sailors": 81, "races": 7, "discards": 1, "warn": false, "combined": false, "dups": [], "updated": "30/11/2026 10:55:30"}], "error": ""}, {"name": "Campeonato de Mallorca 2026", "urls": ["https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder", "https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026"], "pages": [{"file": "r/campeonato-de-mallorca-2026-optimist.html", "fleet": "Optimist", "sailors": 113, "races": 11, "discards": 2, "warn": false, "combined": true, "dups": [], "updated": "01/10/2026 13:30:43, 28/09/2026 9:59:33"}, {"file": "r/campeonato-de-mallorca-2026-optimist-d.html", "fleet": "Optimist D", "sailors": 13, "races": 3, "discards": 0, "warn": false, "combined": false, "dups": [], "updated": "01/10/2026 13:30:43"}], "error": ""}, {"name": "RCNP- Ciudad de Palma ABANCA 2025", "urls": ["https://www.trofeociutatdepalma.com/resultados.php"], "pages": [{"file": "r/rcnp-ciudad-de-palma-abanca-2025.html", "fleet": "Optimist", "sailors": 362, "races": 7, "discards": 1, "warn": false, "combined": false, "dups": [], "updated": "07/12/2025 18:00"}], "error": ""}]};
+  const DATA = {"read_at": "05/12/2026 12:59", "regatas": [{"name": "Campeonato Baleares 2026 /2027", "urls": ["https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/finals-escolars-2026-ix-trofeo-mestre-rafel"], "pages": [{"file": "r/campeonato-baleares-2026-2027.html", "fleet": "Optimist", "sailors": 81, "races": 7, "discards": 1, "warn": false, "combined": false, "dups": [], "updated": "30/11/2026 10:55:30"}], "error": ""}, {"name": "Campeonato de Mallorca 2026", "urls": ["https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder", "https://www.federacionbalearvela.org/es/default/events/resultsall/return/vertodoelrankinggen8/text/campeonato-mallorca-optimist-trofeu-colonya-2026"], "pages": [{"file": "r/campeonato-de-mallorca-2026-optimist.html", "fleet": "Optimist", "sailors": 113, "races": 11, "discards": 2, "warn": false, "combined": true, "dups": [], "updated": "01/10/2026 13:30:43, 28/09/2026 9:59:33"}, {"file": "r/campeonato-de-mallorca-2026-optimist-d.html", "fleet": "Optimist D", "sailors": 13, "races": 3, "discards": 0, "warn": false, "combined": false, "dups": [], "updated": "01/10/2026 13:30:43"}], "error": ""}, {"name": "RCNP- Ciudad de Palma ABANCA 2025", "urls": ["https://www.trofeociutatdepalma.com/resultados.php"], "pages": [{"file": "r/rcnp-ciudad-de-palma-abanca-2025.html", "fleet": "Optimist", "sailors": 362, "races": 7, "discards": 1, "warn": false, "combined": false, "dups": [], "updated": "07/12/2025 18:00"}], "error": ""}], "sheet": "https://docs.google.com/spreadsheets/d/1b2V2_hAR48gXZS1u4tHNZUX3tTdBBnJojZYYVeckfmk/edit", "repo": "miguelverges-ai/regatas", "workflow": "actualizar.yml"};
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -117,6 +159,70 @@ h1 { margin: 6px 0 4px; font: 800 clamp(26px, 6vw, 38px)/1.05 var(--f-head); }
   });
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  // --- añadir regata y actualizar resultados ---
+  const REPO = (DATA && DATA.repo) || 'miguelverges-ai/regatas', WF = (DATA && DATA.workflow) || 'actualizar.yml';
+  const GH = 'https://github.com/' + REPO + '/actions/workflows/' + WF;
+  if (DATA && DATA.sheet) $('sheet').href = DATA.sheet; else $('sheet').hidden = true;
+  $('ghopen').href = GH;
+  $('reponame').textContent = REPO;
+  const TK = 'gh-token-regatas';
+  const getTok = () => { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } };
+  const msg = (t, cls) => { $('updmsg').textContent = t; $('updmsg').className = 'upd' + (cls ? ' ' + cls : ''); };
+  const busy = on => { $('upd').disabled = on; $('upd').classList.toggle('spin', on); };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  function api(path, opt) {
+    opt = opt || {};
+    opt.headers = Object.assign({ 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + getTok(), 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {});
+    return fetch('https://api.github.com/repos/' + REPO + path, opt);
+  }
+  async function update() {
+    if (!getTok()) { $('tokpanel').hidden = false; window.open(GH, '_blank', 'noopener'); msg('Se ha abierto GitHub: pulsa "Run workflow". La lista se actualiza en 1 o 2 minutos.'); return; }
+    busy(true);
+    try {
+      const t0 = Date.now() - 5000;
+      const r = await api('/actions/workflows/' + WF + '/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+      if (r.status === 401 || r.status === 403 || r.status === 404) { msg('GitHub no acepta el token guardado (caducado o sin permiso de Actions). Pega uno nuevo.', 'err'); $('tokpanel').hidden = false; busy(false); return; }
+      if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+      msg('Leyendo la hoja y las webs de resultados…');
+      let run = null;
+      for (let i = 0; i < 60; i++) {   // hasta 5 minutos
+        await sleep(5000);
+        const j = await api('/actions/workflows/' + WF + '/runs?per_page=5').then(x => x.json());
+        run = (j.workflow_runs || []).find(x => new Date(x.created_at).getTime() >= t0) || run;
+        if (run && run.status === 'completed') break;
+        if (run) msg('Actualizando resultados… (' + Math.round((Date.now() - t0) / 1000) + ' s)');
+      }
+      if (!run || run.status !== 'completed') throw new Error('tarda más de lo normal; mira GitHub');
+      if (run.conclusion !== 'success') { msg('La actualización ha fallado en GitHub. Abre GitHub para ver el motivo.', 'err'); busy(false); return; }
+      msg('Hecho. Publicando la nueva versión…');
+      for (let i = 0; i < 36; i++) {   // espera a que GitHub Pages publique (hasta 3 minutos)
+        await sleep(5000);
+        const d = await fetch('data/regatas.json?t=' + Date.now(), { cache: 'no-store' }).then(x => x.json()).catch(() => null);
+        if (d && DATA && d.read_at !== DATA.read_at) { msg('Resultados actualizados.', 'ok'); await sleep(600); location.reload(); return; }
+      }
+      msg('Actualizado en GitHub. Si no ves cambios, recarga en un minuto.', 'ok');
+    } catch (e) {
+      msg('No se pudo actualizar: ' + e.message, 'err');
+    }
+    busy(false);
+  }
+  $('upd').addEventListener('click', update);
+  $('toksave').addEventListener('click', () => {
+    const v = $('tok').value.trim();
+    if (!/^(github_pat_|ghp_)\w+/.test(v)) { msg('Eso no parece un token de GitHub (empieza por github_pat_).', 'err'); return; }
+    try { localStorage.setItem(TK, v); } catch (e) {}
+    $('tok').value = ''; $('tokpanel').hidden = true;
+    msg('Token guardado en este dispositivo. Ya puedes actualizar con un toque.', 'ok');
+  });
+  $('tokclose').addEventListener('click', () => { $('tokpanel').hidden = true; });
+  if (getTok()) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'link'; b.textContent = 'Olvidar token de GitHub de este dispositivo';
+    b.style.cssText = 'border:0;background:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline';
+    b.addEventListener('click', () => { try { localStorage.removeItem(TK); } catch (e) {} b.remove(); msg('Token borrado de este dispositivo.'); });
+    $('read').after(b);
+  }
 })();
 </script>
 </body>
