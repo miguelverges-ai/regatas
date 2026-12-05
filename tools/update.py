@@ -447,11 +447,29 @@ def build_page(reg, fleet, events, combined, many_fleets):
             by_num = {re.sub(r'\D', '', k): v for k, v in ex['cat_map'].items()}
             cfg['cat_map'] = {r[0]: by_num.get(re.sub(r'\D', '', r[0]), '') for r in cfg_rows}
         cfg['links'] = links + ex.get('links', [])
+    # Sin plazas de clasificación: se marcan los 3 primeros de cada categoría (premiados)
+    podium = not cfg.get('quota')
+    if podium:
+        n_prize = CFG.get('podium', 3)
+        cats = sorted({r[4] for r in cfg_rows if r[4]}, key=lambda c: (-int((re.search(r'\d+', c) or [0])[0] or 0), c))
+        cfg['quota'] = {c: n_prize for c in cats}
+        cfg['merge_groups'] = []
+        cfg['group_order'] = cats
     with tempfile.TemporaryDirectory() as tmp:
         cj, out = os.path.join(tmp, 'c.json'), os.path.join(tmp, 'o.html')
         json.dump(cfg, open(cj, 'w', encoding='utf8'), ensure_ascii=False)
         subprocess.run([sys.executable, BUILD, cj, out], check=True, capture_output=True)
         page = open(out, encoding='utf8').read()
+    if podium:
+        page = re.sub(r'(</svg></span>)[^<]*?: (?:<b>[^<]*</b>(?: · )?)+\. (<span id="qcount">)',
+                      lambda m: m.group(1) + 'Premiados: los %d primeros de cada categoría. ' % n_prize + m.group(2), page, count=1)
+        page = re.sub(r'<li>Clasificados: [^<]*</li>',
+                      '<li>Premiados: los %d primeros de cada categoría y género, calculados sobre todos los regatistas con los descartes y la proyección elegidos. '
+                      'La búsqueda y los filtros no cambian quién está en el podio. Es una referencia: los premios oficiales los decide el anuncio de regata.</li>' % n_prize, page, count=1)
+        page = page.replace(' Sub11 no tiene plazas, por eso solo muestra regatistas.', '')
+        page = page.replace("' plazas)'", "' premiados)'").replace(' clasifican con los descartes', ' están en el podio con los descartes')
+        for a, b in [('Clasificados', 'Premiados'), ('clasificados', 'premiados'), ('Clasificado', 'Premiado'), ('clasificado', 'premiado'), ('Clasif.', 'Prem.')]:
+            page = page.replace(a, b)
     if combined:
         for a, b in [('✓ Coincide con la clasificación oficial: ', '✓ Ranking combinado de %d regatas con %d descartes: ' % (len(events), d)),
                      (' filas no coinciden con la clasificación oficial', ' filas no coinciden con el ranking combinado'),
