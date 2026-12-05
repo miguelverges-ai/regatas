@@ -340,7 +340,6 @@ h1 {
   .seg button, .btn { transition: background-color .12s ease; }
 }
 .gname { font-weight: 600; color: var(--ink); }
-.ct, .cc.hq, .cl-head span:nth-last-child(2) { visibility: hidden; }
 </style>
 
 <div class="app" id="app">
@@ -379,7 +378,10 @@ h1 {
     <p class="phint" id="phint"></p>
   </div>
 
-  <div class="qrow" hidden><span id="qcount"></span><input type="checkbox" id="onlyq"></div>
+  <div class="qrow">
+    <span class="qleg"><span class="qi" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Premiados: los 3 primeros de cada categoría. <span id="qcount"></span></span>
+    <label class="qonly"><input type="checkbox" id="onlyq"> Solo premiados</label>
+  </div>
 
   <section class="clubs" id="clubs" aria-labelledby="clt">
     <div class="clubs-hd">
@@ -388,12 +390,12 @@ h1 {
         <p id="clsub"></p>
       </div>
       <div class="seg" id="cseg" role="radiogroup" aria-label="Ordenar clubes por">
-        <button type="button" role="radio" data-s="q">Clasificados</button>
+        <button type="button" role="radio" data-s="q">Premiados</button>
         <button type="button" role="radio" data-s="n">Regatistas</button>
       </div>
     </div>
     <div class="cl-head" id="clhead">
-      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><span>Clasif.</span><span>Reg.</span>
+      <span></span><span>Club</span><button type="button" class="chb" data-g="Sub13M" title="Filtrar por Sub13M">Sub13M</button><button type="button" class="chb" data-g="Sub13W" title="Filtrar por Sub13W">Sub13W</button><button type="button" class="chb" data-g="Sub11M" title="Filtrar por Sub11M">Sub11M</button><button type="button" class="chb" data-g="Sub11W" title="Filtrar por Sub11W">Sub11W</button><span>Prem.</span><span>Reg.</span>
     </div>
     <div id="clist"></div>
     <button type="button" class="link" id="cmore" hidden></button>
@@ -437,8 +439,8 @@ h1 {
     <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
     <li>Las categorías y el género salen de la propia web de la regata.</li>
     <li>Media es el puesto medio de las pruebas que cuentan: la puntuación neta dividida entre las pruebas que quedan tras los descartes. Cambia con el selector de descartes.</li>
-    <li>Top de clubes: cada fila muestra, por categoría, los clasificados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los clasificados. Se ordena por clasificados o por regatistas, cuenta todos los regatistas y los clasificados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella. Sub11 no tiene plazas, por eso solo muestra regatistas.</li>
-    
+    <li>Top de clubes: cada fila muestra, por categoría, los premiados sobre los regatistas del club (por ejemplo 3/5). La barra compara el número de regatistas y la parte verde son los premiados. Se ordena por premiados o por regatistas, cuenta todos los regatistas y los premiados siguen el escenario de descartes y proyección elegido. Pulsa un club para filtrar la tabla por él, la casilla de una categoría para filtrar por ese club y esa categoría, o el nombre de la categoría en la cabecera para filtrar solo por ella.</li>
+    <li>Premiados: los 3 primeros de cada categoría y género, calculados sobre todos los regatistas con los descartes y la proyección elegidos. La búsqueda y los filtros no cambian quién está en el podio. Es una referencia: los premios oficiales los decide el anuncio de regata.</li>
     <li>Proyección: cada regata ficticia vale la Media del regatista, calculada con los descartes del selector de arriba. Los descartes de la proyección se aplican después sobre todas las pruebas, reales y proyectadas. Con los mismos descartes el orden no cambia, porque una media nunca es peor que un resultado descartado; sube los descartes de la proyección para ver el efecto. Las flechas comparan con la clasificación actual.</li>
     <li>Regularidad: la gráfica dibuja los puestos de cada prueba (arriba es mejor) sobre una escala común de 1 a 14, con la media en línea discontinua y los descartes en hueco. Estable es una desviación menor de 1 puestos, variable de 1 a 3 e irregular de 3 o más. Se calcula con las 3 pruebas, sin quitar descartes.</li>
     <li>RDG, UFD y RET conservan los puntos de la clasificación oficial (UFD y RET valen 14). Si cambias los descartes, el comité podría recalcular una reparación RDG; aquí ese valor no cambia.</li>
@@ -450,13 +452,13 @@ h1 {
       <li><a href="https://www.federacionbalearvela.org/es/default/results/resultsall/return/event/text/campeonato-mallorca-optimist-2026-trofeu-tomas-darder" target="_blank" rel="noopener noreferrer"><b>Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder</b><span>Resultados oficiales</span></a></li>
     </ul>
   </section>
-  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:15.</p>
+  <p class="src">Datos: Campeonato de Mallorca Optimist 2026 - Trofeu Tomas Darder. Actualización de la web: 01/10/2026 13:30:43. 3 pruebas, 0 descartes. Leído el 05/12/2026 11:27.</p>
 </div>
 
 <script>
 (function () {
   // <logic>
-  const CFG = {"NR":3,"OFFICIAL":0,"HOME":"CN Cala Gamba","QUOTA":{},"GROUPS":["Sub13W","Sub13M","Sub11W","Sub11M"],"MERGE":[],"BASES":["Sub13","Sub11"],"CATS":["Sub13W","Sub13M","Sub11W","Sub11M",""],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
+  const CFG = {"NR":3,"OFFICIAL":0,"HOME":"CN Cala Gamba","QUOTA":{"Sub13M":3,"Sub13W":3,"Sub11M":3,"Sub11W":3},"GROUPS":["Sub13M","Sub13W","Sub11M","Sub11W"],"MERGE":[],"BASES":["Sub13","Sub11"],"CATS":["Sub13W","Sub13M","Sub11W","Sub11M",""],"YEAR":"regata","YLBL":"","INLBL":"","CATLABEL":"Cat. base","HAS_GENDER":true,"FILTER_BASE":true,"SHOW_ROW_CAT":false,"ROWLBL":"","ROWTITLE":""};
   const NR = CFG.NR, OFFICIAL = CFG.OFFICIAL;
   const HOME = CFG.HOME;
   // [vela, regatista, club, equipo, categoría, puntos P1..P7, total PDF, neto PDF, códigos]
@@ -556,7 +558,7 @@ h1 {
     return res;
   }
   const CLUB_GROUPS = CFG.GROUPS, MERGE = CFG.MERGE || [];
-  // regatistas y clasificados por club y grupo de categoría 2027 (res ya pasó por qualify)
+  // regatistas y premiados por club y grupo de categoría 2027 (res ya pasó por qualify)
   function clubStats(res) {
     const m = new Map();
     res.forEach(x => {
@@ -637,14 +639,14 @@ h1 {
       if (!e) return '<span class="cc" data-l="' + g + '">–</span>';
       const on = state.club === c.club && catKey() === g;
       if (MERGE.indexOf(g) >= 0 || NOQ) return '<span class="cc' + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + (NOQ ? '' : ', sin plazas') + '"><b>' + e.n + '</b></span>';
-      return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'clasificado', 'clasificados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
+      return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'premiado', 'premiados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
     }).join('');
     const w = Math.round(c.n / maxN * 100), wq = c.n ? Math.round(c.q / c.n * 100) : 0;
     return '<button type="button" class="cl' + (c.club === HOME ? ' cg' : '') + (on ? ' on' : '') + '" data-club="' + esc(c.club) + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="Filtrar la tabla por este club">' +
       '<span class="rk">' + rank + '</span>' +
       '<span class="cn"><span class="cnm">' + esc(c.club) + '</span><span class="cb"><i style="width:' + w + '%"><u style="width:' + wq + '%"></u></i></span></span>' +
       '<span class="cells">' + cells + '</span>' +
-      '<span class="cs"><span class="ct"><small class="lb">Clasif.</small>' + c.q + '</span><span class="creg"><small class="lb">Reg.</small>' + c.n + '</span></span></button>';
+      '<span class="cs"><span class="ct"><small class="lb">Prem.</small>' + c.q + '</span><span class="creg"><small class="lb">Reg.</small>' + c.n + '</span></span></button>';
   }
 
   function cellHtml(x, k) {
@@ -668,7 +670,7 @@ h1 {
     const cells = x.sc.map((_, k) => cellHtml(x, k)).join('');
     return '<article class="row' + (x.pos <= 3 ? ' top' : '') + (r.club === HOME ? ' cg' : '') + '">' +
       '<div class="pos"><b>' + x.pos + '</b>' + mv + (showF ? '<span class="fp" title="Puesto dentro del filtro">#' + x.fpos + '</span>' : '') + '</div>' +
-      '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Clasificado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Clasificado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
+      '<div class="id"><div class="nm">' + (x.q ? '<span class="qi" title="Premiado: ' + x.gr + 'º de ' + x.grp + ' (' + QUOTA[x.grp] + ' plazas)"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Premiado"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M4.6 8.3l2.3 2.3 4.5-4.9" fill="none" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '') + nameHtml(r.name) + '</div>' +
       '<div class="meta"><span class="sail">' + esc(r.sail) + '</span><span class="club">' + esc(r.club) + '</span>' + (r.gname ? '<span class="gname">Flota ' + esc(r.gname) + '</span>' : '') + '<span>' + (r.cat || 'Sin categoría') + '</span>' +
       (CFG.SHOW_ROW_CAT && r.c27 ? '<span class="c27" title="' + CFG.ROWTITLE + '">' + CFG.ROWLBL + r.c27 + r.g27 + '</span>' : '') +
       (x.q ? '<span class="qc">' + x.gr + 'º ' + x.grp + '</span>' : '') +
@@ -689,7 +691,7 @@ h1 {
     if (k) { ref = []; cur.forEach(x => { ref[x.r.i] = x.pos; }); }
     const res = qualify(k ? compute(nd, k, D, ref) : cur);
     const qn = res.filter(x => x.q).length;
-    if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' clasifican con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
+    if (!NOQ) $('qcount').textContent = qn + ' de ' + res.length + ' están en el podio con los descartes' + (k ? ' y la proyección' : '') + ' actuales.';
     refLabel = k ? 'la clasificación actual' : 'la clasificación oficial';
 
     $('hint').textContent = (NR - nd === 1 ? 'Cuenta 1 de ' : 'Cuentan ' + (NR - nd) + ' de ') + NR + ' pruebas';
@@ -747,7 +749,7 @@ h1 {
     $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, state.club === p[0].club)).join('');
     $('cmore').hidden = stats.length <= TOP;
     $('cmore').textContent = state.cAll ? 'Ver solo el top ' + TOP : 'Ver los ' + stats.length + ' clubes';
-    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' clasificados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
+    $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' premiados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
     $('clhead').querySelectorAll('.chb').forEach(b => b.classList.toggle('on', b.dataset.g === catKey()));
     $('cseg').querySelectorAll('button').forEach(b => {
       const on = b.dataset.s === state.cs;
@@ -863,7 +865,7 @@ h1 {
 
   // copy the visible ranking as tab-separated text (plain numbers, so Sheets reads them as numbers)
   function tsv() {
-    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat ' + CFG.YEAR, 'Género ' + CFG.YEAR].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Clasificado']));
+    const head = (curFiltered ? ['Pos filtro'] : []).concat(['Pos', 'Vela', 'Regatista', 'Club', 'Cat', 'Cat ' + CFG.YEAR, 'Género ' + CFG.YEAR].concat(Array.from({ length: NR + state.k }, (_, i) => 'P' + (i + 1) + (i >= NR ? ' (proy.)' : '')), ['Total', 'Neto', 'Media', 'Descartadas', 'Premiado']));
     const n2 = v => Number.isInteger(v) ? v : v.toFixed(2).replace('.', ',');
     const lines = visible.map(x => (curFiltered ? [x.fpos] : []).concat([
       x.pos, x.r.sail, x.r.name, x.r.club, x.r.cat, x.r.c27, x.r.g27,
