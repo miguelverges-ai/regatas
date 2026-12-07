@@ -147,7 +147,9 @@ def read_cyberaltura(url, shown_url=None):
             else:  # su flota no corrió esa prueba
                 races.append(0)
                 codes[str(k)] = '–'
-        num = lambda c: (lambda v: float(v) if '.' in v else int(v))(text(c).replace(',', '.').split()[0])
+        def num(c):  # None si la casilla no trae un número (p. ej. '***' mientras publican)
+            m = re.search(r'\d+(?:\.\d+)?', text(c).replace(',', '.'))
+            return (float(m.group(0)) if '.' in m.group(0) else int(m.group(0))) if m else None
         gi, gn = (int(g.group(1)), html.unescape(g.group(2))) if g else (0, '')
         if norm_txt(gn) not in FINAL_FLEETS:  # colores de la fase clasificatoria: no ordenan el ranking
             gi, gn = 0, ''
@@ -162,6 +164,11 @@ def read_cyberaltura(url, shown_url=None):
             'races': races, 'codes': codes, 'struck': struck,
             'total': num(tds[i_tot][1]), 'net': num(tds[i_net if i_net is not None else i_tot][1]), 'group': gi, 'group_name': gn,
         })
+        r = rows[-1]
+        if r['total'] is None:
+            r['total'] = sum(r['races'])
+        if r['net'] is None:
+            r['net'] = sum(v for v, st in zip(r['races'], r['struck']) if not st)
     fleet = {'rows': rows, 'race_names': race_names, 'label': label, 'pdf': ''}
     return {'url': shown_url or url, 'title': title.group(1) if title else label,
             'updated': (upd.group(1) + ' ' + upd.group(2)) if upd else '', 'fleets': [fleet] if rows else []}
@@ -211,7 +218,9 @@ def parse_table(part):
             else:
                 races.append(None)
                 codes[str(k)] = tok or 'DNC'
-        num = lambda i: (lambda v: float(v) if '.' in v else int(v))(text(tds[i]).split()[0]) if i is not None and text(tds[i]) else None
+        def num(i):  # None si la casilla no existe o no trae un número
+            m_ = re.search(r'\d+(?:\.\d+)?', text(tds[i]).replace(',', '.')) if i is not None and i < len(tds) else None
+            return (float(m_.group(0)) if '.' in m_.group(0) else int(m_.group(0))) if m_ else None
         rows.append({
             'sail': text(tds[i_sail]) if i_sail is not None else '',
             'team': text(tds[i_team]) if i_team is not None else '',
@@ -225,6 +234,10 @@ def parse_table(part):
     n = len(rows)
     for r in rows:
         fill_codes(r, n)
+        if r['total'] is None:
+            r['total'] = sum(r['races'])
+        if r['net'] is None:
+            r['net'] = sum(v for v, st in zip(r['races'], r['struck']) if not st)
     return {'rows': rows, 'race_names': head[len(head) - len(rows[0]['races']):] if rows else []}
 
 
