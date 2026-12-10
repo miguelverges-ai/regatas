@@ -156,6 +156,32 @@ h1 {
 }
 #q { flex: 1 1 220px; }
 .filters select { flex: 1 1 140px; max-width: 100%; }
+.ms { position: relative; flex: 1 1 150px; min-width: 0; }
+.ms[hidden] { display: none; }
+.ms-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 40px; padding: 0 10px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; cursor: pointer; text-align: left;
+}
+.ms-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-btn::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin-top: -4px; }
+.ms.on .ms-btn { border-color: var(--accent); color: var(--accent); font-weight: 600; background: var(--accent-soft); }
+.ms.open .ms-btn { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ms-pop {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: max(100%, 260px); max-width: min(360px, 92vw);
+  padding: 8px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+.ms-pop[hidden] { display: none; }
+.ms.right .ms-pop { left: auto; right: 0; }
+.ms-q { width: 100%; height: 38px; margin-bottom: 6px; padding: 0 10px; box-sizing: border-box; font: inherit; font-size: 16px; color: inherit; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 8px; }
+.ms-tools { display: flex; justify-content: space-between; gap: 8px; padding: 2px 4px 6px; font-size: 12.5px; color: var(--muted); }
+.ms-tools button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.ms-list { max-height: min(320px, 50vh); overflow-y: auto; overscroll-behavior: contain; }
+.ms-opt { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 6px; cursor: pointer; line-height: 1.25; }
+.ms-opt:hover { background: var(--accent-soft); }
+.ms-opt input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.ms-opt small { margin-left: auto; color: var(--muted); font-family: var(--f-mono); font-size: 11.5px; }
+.ms-none { padding: 10px 6px; color: var(--muted); font-size: 13px; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 14px; }
 .count { color: var(--muted); font-size: 13px; }
 .tools-r { display: flex; gap: 14px; align-items: center; }
@@ -325,6 +351,8 @@ h1 {
   .cc { font-size: 12px; }
   .filters { margin-top: 12px; gap: 6px; }
   .filters input, .filters select { height: 34px; font-size: 16px; padding: 0 8px; }
+  .ms { flex: 1 1 calc(50% - 3px); }
+  .ms-btn { height: 34px; padding: 0 8px; font-size: 14px; }
   .tools { margin-top: 8px; }
   .count { font-size: 11.5px; }
   .btn { height: 28px; padding: 0 10px; font-size: 12px; }
@@ -411,10 +439,10 @@ h1 {
 
   <div class="filters">
     <input id="q" type="search" placeholder="Buscar por nombre, club o vela" aria-label="Buscar regatista">
-    <select id="cat" aria-label="Categoría"></select>
-    <select id="club" aria-label="Club"></select>
-    <select id="c27" aria-label="{{CATLABEL}}"></select>
-    <select id="g27" aria-label="Género {{YEARLBL}}"></select>
+    <div class="ms" id="cat"></div>
+    <div class="ms" id="club"></div>
+    <div class="ms" id="c27"></div>
+    <div class="ms" id="g27"></div>
   </div>
 
   <div class="tools">
@@ -443,6 +471,7 @@ h1 {
   </div>
 
   <ul class="notes">
+    <li>Filtros: en categoría, club, categoría base y género puedes marcar varias opciones a la vez; el de clubes tiene buscador (Enter marca el club si solo queda uno). Cada opción muestra cuántos regatistas tiene.</li>
     <li>Resultados a mano: con la proyección activada puedes tocar cualquier prueba proyectada y escribir el resultado real (número o código: DNC, DNS, DNF, RET, UFD, BFD, DSQ, OCS, DNE y RAF valen inscritos + 1). Así puedes simular la clasificación justo al acabar la regata, sin esperar a la publicación oficial. Se guardan solo en este dispositivo y se borran solos cuando la web publica nuevas pruebas.</li>
     <li>Cada regatista descarta sus peores resultados. Si dos son iguales, se descarta el de la prueba más temprana, como en la clasificación oficial. Los descartes van entre paréntesis y con borde discontinuo.</li>
     <li>Desempates según la regla A8 del Reglamento de Regatas a Vela: gana quien tiene la mejor puntuación individual en el primer punto de diferencia, y después la mejor en la última prueba.</li>
@@ -574,7 +603,7 @@ h1 {
   // </logic>
 
   const NOQ = !Object.keys(QUOTA).length;
-  const state = { cs: NOQ ? 'n' : 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: 'all', club: 'all', c27: 'all', g27: 'all' };
+  const state = { cs: NOQ ? 'n' : 'q', cAll: false, onlyQ: false, k: 0, pd: null, nd: OFFICIAL, q: '', cat: [], club: [], c27: [], g27: [] };
   const $ = id => document.getElementById(id);
   const fmt = v => v.toFixed(1).replace('.', ',');
   const num = v => Number.isInteger(v) ? String(v) : fmt(v);
@@ -589,26 +618,73 @@ h1 {
   const plural = (n, a, b) => n === 1 ? a : b;
 
   // filter controls
-  const catOpts = [['all', 'Categorías']].concat(CFG.CATS.map(c => [c, c]));
-  $('cat').innerHTML = catOpts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
-  $('c27').innerHTML = [['all', CFG.CATLABEL]].concat(CFG.BASES.map(b => [b, b + CFG.INLBL]))
-    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
-  $('g27').innerHTML = [['all', 'Género' + CFG.YLBL], ['M', 'Chicos (M)'], ['W', 'Chicas (W)']]
-    .map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join('');
+  // Selectores de selección múltiple: lista vacía = todos
+  const MS = {};
+  function multi(id, label, opts, search) {
+    const el = $(id);
+    el.innerHTML = '<button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false"><span></span></button>' +
+      '<div class="ms-pop" hidden role="dialog" aria-label="' + esc(label) + '">' +
+      (search ? '<input class="ms-q" type="search" placeholder="Buscar ' + esc(label.toLowerCase()) + '…" aria-label="Buscar ' + esc(label.toLowerCase()) + '">' : '') +
+      '<div class="ms-tools"><span class="ms-n"></span><button type="button" class="ms-all">Quitar selección</button></div>' +
+      '<div class="ms-list">' + opts.map(o => '<label class="ms-opt" data-t="' + esc(norm(o[1])) + '"><input type="checkbox" value="' + esc(o[0]) + '"><span>' + esc(o[1]) + '</span>' + (o[2] != null ? '<small>' + o[2] + '</small>' : '') + '</label>').join('') +
+      '<div class="ms-none" hidden>Ningún resultado.</div></div></div>';
+    const btn = el.querySelector('.ms-btn'), pop = el.querySelector('.ms-pop'), q = el.querySelector('.ms-q');
+    const names = {}; opts.forEach(o => { names[o[0]] = o[1]; });
+    function sync() {
+      const sel = state[id];
+      el.querySelectorAll('.ms-list input').forEach(i => { i.checked = sel.indexOf(i.value) >= 0; });
+      el.classList.toggle('on', sel.length > 0);
+      btn.firstChild.textContent = !sel.length ? label : sel.length === 1 ? names[sel[0]] || sel[0] : label + ' (' + sel.length + ')';
+      el.querySelector('.ms-n').textContent = sel.length ? sel.length + ' ' + plural(sel.length, 'elegido', 'elegidos') : 'Todos';
+    }
+    function open(on) {
+      if (on) Object.keys(MS).forEach(k => { if (k !== id) MS[k].close(); });
+      pop.hidden = !on; el.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) {
+        el.classList.toggle('right', el.getBoundingClientRect().left + 260 > window.innerWidth);
+        if (q) { q.value = ''; filterList(''); if (window.matchMedia && window.matchMedia('(hover: hover)').matches) q.focus(); }
+      }
+    }
+    function filterList(t) {
+      const w = norm(t.trim()).split(/\s+/).filter(Boolean);
+      let n = 0;
+      el.querySelectorAll('.ms-opt').forEach(o => { const ok = w.every(x => o.dataset.t.indexOf(x) >= 0); o.hidden = !ok; if (ok) n++; });
+      el.querySelector('.ms-none').hidden = n > 0;
+    }
+    btn.addEventListener('click', () => open(pop.hidden));
+    if (q) {
+      q.addEventListener('input', () => filterList(q.value));
+      q.addEventListener('keydown', e => {   // Enter marca el único club que queda en la búsqueda
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const vis = [...el.querySelectorAll('.ms-opt')].filter(o => !o.hidden);
+        if (vis.length === 1) vis[0].querySelector('input').click();
+      });
+    }
+    el.querySelector('.ms-list').addEventListener('change', e => {
+      const v = e.target.value, sel = state[id];
+      state[id] = e.target.checked ? sel.concat([v]) : sel.filter(x => x !== v);
+      sync(); render();
+    });
+    el.querySelector('.ms-all').addEventListener('click', () => { state[id] = []; sync(); render(); });
+    MS[id] = { sync: sync, open: open, close: () => { if (!pop.hidden) { pop.hidden = true; el.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } } };
+    sync();
+  }
+  document.addEventListener('click', e => { if (!e.target.closest('.ms')) Object.keys(MS).forEach(k => MS[k].close()); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') Object.keys(MS).forEach(k => MS[k].close()); });
+  const countBy = f => { const m = {}; rows.forEach(r => { const k = f(r); m[k] = (m[k] || 0) + 1; }); return m; };
+  const nCat = countBy(r => r.cat), nClub = countBy(r => r.club), nBase = countBy(r => r.c27), nG = countBy(r => r.g27);
+  multi('cat', 'Categorías', CFG.CATS.map(c => [c, c, nCat[c] || 0]));
+  multi('c27', CFG.CATLABEL, CFG.BASES.map(b => [b, b + CFG.INLBL, nBase[b] || 0]));
+  multi('g27', 'Género' + CFG.YLBL, [['M', 'Chicos (M)', nG.M || 0], ['W', 'Chicas (W)', nG.W || 0]]);
   if (!CFG.HAS_GENDER) $('g27').hidden = true;
   if (!CFG.FILTER_BASE) $('c27').hidden = true;
   document.documentElement.style.setProperty('--ng', CLUB_GROUPS.length);
   if (NOQ) { $('cseg').hidden = true; $('app').classList.add('noq'); }
   const clubs = Array.from(new Set(rows.map(r => r.club))).sort((a, b) => a.localeCompare(b, 'es'));
-  $('club').innerHTML = '<option value="all">Clubes</option>' +
-    clubs.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+  multi('club', 'Clubes', clubs.map(c => [c, c, nClub[c]]), true);
 
-  const catMatch = c => {
-    const f = state.cat;
-    if (f === 'all') return true;
-    if (f === 'none') return c === '';
-    return /[MW]$/.test(f) ? c === f : c.indexOf(f) === 0;
-  };
+  const catMatch = c => !state.cat.length || state.cat.some(f => f === 'none' ? c === '' : /[MW]$/.test(f) ? c === f : c.indexOf(f) === 0);
 
   function spark(x) {
     const p = x.r.p, W = 112, H = 30, pad = 3, n = p.length;
@@ -627,17 +703,18 @@ h1 {
   }
 
   // categoría 2027 activa en los filtros, con el mismo nombre que los grupos del top de clubes (p. ej. Sub16M, Sub11)
-  const catKey = () => state.c27 === 'all' ? '' : state.c27 + (state.g27 === 'all' ? '' : state.g27);
+  const catKey = () => state.c27.length === 1 && state.g27.length <= 1 ? state.c27[0] + (state.g27[0] || '') : '';
+  const oneClub = c => state.club.length === 1 && state.club[0] === c;
   function setCat(g) {
     const p = MERGE.indexOf(g) >= 0 ? [g, ''] : splitCat(g);
-    state.c27 = p[0];
-    state.g27 = p[1] || 'all';
+    state.c27 = [p[0]];
+    state.g27 = p[1] ? [p[1]] : [];
   }
   function clubRow(c, rank, maxN, on) {
     const cells = CLUB_GROUPS.map(g => {
       const e = c.g[g];
       if (!e) return '<span class="cc" data-l="' + g + '">–</span>';
-      const on = state.club === c.club && catKey() === g;
+      const on = oneClub(c.club) && catKey() === g;
       if (MERGE.indexOf(g) >= 0 || NOQ) return '<span class="cc' + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + (NOQ ? '' : ', sin plazas') + '"><b>' + e.n + '</b></span>';
       return '<span class="cc' + (e.q ? ' hq' : '') + (on ? ' on' : '') + '" data-g="' + g + '" data-l="' + g + '" title="' + g + ': ' + e.q + ' ' + plural(e.q, 'clasificado', 'clasificados') + ' de ' + e.n + ' ' + plural(e.n, 'regatista', 'regatistas') + '"><b>' + e.q + '</b><small>/' + e.n + '</small></span>';
     }).join('');
@@ -751,7 +828,7 @@ h1 {
       const hi = stats.findIndex(c => c.club === HOME);
       if (hi >= TOP) shown.push([stats[hi], hi + 1]);
     }
-    $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, state.club === p[0].club)).join('');
+    $('clist').innerHTML = shown.map(p => clubRow(p[0], p[1], maxN, oneClub(p[0].club))).join('');
     $('cmore').hidden = stats.length <= TOP;
     $('cmore').textContent = state.cAll ? 'Ver solo el top ' + TOP : 'Ver los ' + stats.length + ' clubes';
     $('clsub').textContent = stats.length + ' clubes · ' + res.length + ' regatistas' + (NOQ ? '' : ' · ' + qn + ' clasificados con los descartes' + (k ? ' y la proyección' : '') + ' actuales');
@@ -764,11 +841,11 @@ h1 {
 
     // filters
     const q = norm(state.q.trim());
-    const filterOn = state.cat !== 'all' || state.club !== 'all' || state.c27 !== 'all' || state.g27 !== 'all' || state.onlyQ || q !== '';
+    const filterOn = state.cat.length || state.club.length || state.c27.length || state.g27.length || state.onlyQ || q !== '';
     curFiltered = filterOn;
-    const sub = res.filter(x => catMatch(x.r.cat) && (state.club === 'all' || x.r.club === state.club) &&
-      (state.c27 === 'all' || (state.c27 === 'none' ? x.r.c27 === '' : x.r.c27 === state.c27)) &&
-      (state.g27 === 'all' || (state.g27 === 'none' ? x.r.g27 === '' : x.r.g27 === state.g27)) &&
+    const sub = res.filter(x => catMatch(x.r.cat) && (!state.club.length || state.club.indexOf(x.r.club) >= 0) &&
+      (!state.c27.length || state.c27.indexOf(x.r.c27) >= 0) &&
+      (!state.g27.length || state.g27.indexOf(x.r.g27) >= 0) &&
       (!state.onlyQ || x.q));
     visible = q ? sub.filter(x => q.split(/\s+/).every(w => x.r.hay.indexOf(w) >= 0)) : sub;
     visible.forEach((x, k) => { x.fpos = k + 1; });
@@ -907,20 +984,16 @@ h1 {
   });
   $('pd').addEventListener('change', e => { state.pd = +e.target.value; render(); });
   $('q').addEventListener('input', e => { state.q = e.target.value; render(); });
-  $('cat').addEventListener('change', e => { state.cat = e.target.value; render(); });
-  $('club').addEventListener('change', e => { state.club = e.target.value; render(); });
-  $('c27').addEventListener('change', e => { state.c27 = e.target.value; render(); });
-  $('g27').addEventListener('change', e => { state.g27 = e.target.value; render(); });
   $('cseg').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (b) { state.cs = b.dataset.s; render(); }
   });
   $('cmore').addEventListener('click', () => { state.cAll = !state.cAll; render(); });
-  function syncSelects() { $('club').value = state.club; $('c27').value = state.c27; $('g27').value = state.g27; }
+  function syncSelects() { Object.keys(MS).forEach(k => MS[k].sync()); }
   $('clhead').addEventListener('click', e => {
     const b = e.target.closest('.chb');
     if (!b) return;
-    if (catKey() === b.dataset.g) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(b.dataset.g);
+    if (catKey() === b.dataset.g) { state.c27 = []; state.g27 = []; } else setCat(b.dataset.g);
     syncSelects();
     render();
   });
@@ -929,22 +1002,22 @@ h1 {
     if (!b) return;
     const cell = e.target.closest('.cc[data-g]');
     if (cell) {
-      const same = state.club === b.dataset.club && catKey() === cell.dataset.g;
-      state.club = b.dataset.club;
-      if (same) { state.c27 = 'all'; state.g27 = 'all'; } else setCat(cell.dataset.g);
+      const same = oneClub(b.dataset.club) && catKey() === cell.dataset.g;
+      state.club = [b.dataset.club];
+      if (same) { state.c27 = []; state.g27 = []; } else setCat(cell.dataset.g);
       syncSelects();
       render();
       return;
     }
-    state.club = state.club === b.dataset.club ? 'all' : b.dataset.club;
-    $('club').value = state.club;
+    state.club = oneClub(b.dataset.club) ? [] : [b.dataset.club];
+    syncSelects();
     render();
   });
   $('onlyq').addEventListener('change', e => { state.onlyQ = e.target.checked; render(); });
   $('clear').addEventListener('click', () => {
     state.onlyQ = false; $('onlyq').checked = false;
-    state.q = ''; state.cat = 'all'; state.club = 'all'; state.c27 = 'all'; state.g27 = 'all';
-    $('q').value = ''; $('cat').value = 'all'; $('club').value = 'all'; $('c27').value = 'all'; $('g27').value = 'all';
+    state.q = ''; state.cat = []; state.club = []; state.c27 = []; state.g27 = [];
+    $('q').value = ''; syncSelects();
     render();
   });
 
