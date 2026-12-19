@@ -13,6 +13,7 @@ Uso: python3 tools/update.py            (lee la hoja y las webs)
      python3 tools/update.py --offline  (solo regenera las páginas desde data/cache)
 """
 import csv, datetime, html, io, json, os, re, subprocess, sys, tempfile, time, unicodedata
+import urllib.parse
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -89,7 +90,7 @@ def read_event(url):
         raise RuntimeError('No encuentro la tabla de resultados en %s' % url)
     fleets = []
     for cid, ajax in pairs:
-        part = get(BASE + ajax)
+        part = get(urllib.parse.urljoin(url, html.unescape(ajax)))  # mismo servidor que la página (Federación, RCNGC...)
         if not upd:
             upd = re.search(r'[ÚU]ltima actualizaci[oó]n:?\s*([\d/]+\s+[\d:]+)', html.unescape(re.sub(r'<[^>]+>', ' ', part)), re.I)
         f = parse_table(part)
