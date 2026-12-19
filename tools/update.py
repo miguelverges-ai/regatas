@@ -536,6 +536,13 @@ def main():
             else:
                 events = [read_event(u) for u in reg['urls']]
                 json.dump(events, open(cache, 'w', encoding='utf8'), ensure_ascii=False)
+            # Club por número de vela (config.json): rellena el club cuando la web lo deja vacío
+            fix = {sail_key(k): v for k, v in CFG.get('club_by_sail', {}).items()}
+            for ev in events:
+                for f in ev['fleets']:
+                    for r in f['rows']:
+                        if not r['club'].strip() and sail_key(r['sail']) in fix:
+                            r['club'] = fix[sail_key(r['sail'])]
             labels = list(dict.fromkeys(f['label'] for ev in events for f in ev['fleets']))
             if not labels:
                 raise RuntimeError('Las webs no tienen resultados todavía')

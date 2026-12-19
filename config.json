@@ -119,5 +119,8 @@
   "u16": "Sub16",
   "u13": "Sub13",
   "u11": "Sub11"
+ },
+ "club_by_sail": {
+  "ESP 3576": "CN Cala Gamba"
  }
 }
