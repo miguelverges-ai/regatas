@@ -96,7 +96,7 @@ def read_event(url):
         f = parse_table(part)
         if not f['rows']:
             continue
-        f['label'] = fleet_label(classes.get(cid, 'general'))
+        f['label'] = fleet_label(classes[cid]) if cid in classes else ('Optimist' if 'optimist' in (url + title).lower() else 'General')
         pdf = re.search(r'https://scoring\.sailti\.com[^"\']+', part)
         f['pdf'] = pdf.group(0) if pdf else ''
         fleets.append(f)
@@ -190,6 +190,9 @@ def norm_cat(c):
     m = re.match(r'^(.*?)([MWF]?)$', c)
     base, g = m.group(1), m.group(2).replace('F', 'W')  # F (femenino) = W
     base = re.sub(r'^SUB', 'Sub', base)
+    base = re.sub(r'^U(?=\d)', 'u', base)          # U16 -> u16 -> Sub16 (alias)
+    if re.fullmatch(r'\d*', base):                  # '189' u otro número suelto: error de la web, sin categoría
+        return ''
     return CFG.get('cat_alias', {}).get(base, base) + g
 
 
