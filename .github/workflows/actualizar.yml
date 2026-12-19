@@ -1,8 +1,8 @@
 name: Actualizar regatas
 on:
   schedule:
-    - cron: '23 */3 * * *'   # cada 3 horas
-  workflow_dispatch: {}        # botón "Run workflow" en la pestaña Actions
+    - cron: '*/15 * * * *'   # cada 15 minutos (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch: {}        # botón "Run workflow" / "Actualizar resultados"
   push:
     branches: [main]
     paths: ['tools/**', 'config.json', '.github/workflows/actualizar.yml']
@@ -14,15 +14,23 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Leer la hoja y las webs de resultados
         run: python3 tools/update.py
-      - name: Guardar cambios
+      - name: Publicar si hay cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           git add -A index.html r data
-          if git diff --cached --quiet; then echo "Sin cambios"; else
-            git commit -m "Actualizar regatas" && git pull --rebase -q && git push
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          # Cambios reales: cualquier línea distinta aparte de las horas de lectura
+          real=$(git diff --cached -I 'Actualizado el [0-9/]* a las [0-9:]*' -I 'Leído el [0-9/]* [0-9:]*' -I '"read_at"' -- r data | grep -c '^[+-][^+-]' || true)
+          last=$(git log -1 --format=%ct -- data/regatas.json || echo 0)
+          age=$(( $(date +%s) - ${last:-0} ))
+          if [ "$real" = "0" ] && [ "$age" -lt 10800 ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Solo cambia la hora de lectura: no se publica (última publicación hace $((age/60)) min)"
+            exit 0
           fi
+          git commit -m "Actualizar regatas" && git pull --rebase -q && git push
