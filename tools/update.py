@@ -210,18 +210,26 @@ def parse_table(part):
         tds = re.findall(r'<td\b[^>]*>([\s\S]*?)</td>', tr)
         col = lambda name: next((i for i, h in enumerate(head) if h.startswith(name)), None)
         i_sail, i_team, i_crew, i_club, i_cat = col('VELA'), col('SPONSOR'), col('TRIPULANTES'), col('CLUB'), col('CAT')
-        i_net, i_tot = col('NET'), col('TOTAL')
+        # 'NET points' / 'TOTAL points' (Federación) o 'Puntos netos' / 'Total de puntos' (otros clubes)
+        i_net = next((i for i, h in enumerate(head) if re.search(r'\bNET', h) and 'TOTAL' not in h), None)
+        i_tot = next((i for i, h in enumerate(head) if 'TOTAL' in h), None)
         first = max(i for i in (i_net, i_tot) if i is not None) + 1
         races, codes, struck = [], {}, []
         for k, td in enumerate(tds[first:len(head)]):
             vis = text(re.sub(r'<span[^>]*display:\s*none[^>]*>[\s\S]*?</span>', '', td))
-            tok = vis.split()[-1] if vis else ''
-            struck.append('line-through' in td)
-            if re.fullmatch(r'\d+(\.\d+)?', tok):
-                races.append(float(tok) if '.' in tok else int(tok))
-            else:
+            # Formas posibles: '3', '10 RDG', 'DNC', tachado (Federación) o entre paréntesis: '(10)', '(97) DNC', '(97 DNC)'
+            paren = vis.startswith('(') and ')' in vis
+            struck.append('line-through' in td or paren)
+            v = vis.replace('(', ' ').replace(')', ' ').replace(',', '.').split()
+            nums = [x for x in v if re.fullmatch(r'\d+(\.\d+)?', x)]
+            code = next((x for x in v if re.fullmatch(r'[A-Z]{2,4}', x)), '')
+            if nums:
+                races.append(float(nums[0]) if '.' in nums[0] else int(nums[0]))
+                if code:
+                    codes[str(k)] = code
+            else:  # solo código: los puntos se deducen del total
                 races.append(None)
-                codes[str(k)] = tok or 'DNC'
+                codes[str(k)] = code or 'DNC'
         def num(i):  # None si la casilla no existe o no trae un número
             m_ = re.search(r'\d+(?:\.\d+)?', text(tds[i]).replace(',', '.')) if i is not None and i < len(tds) else None
             return (float(m_.group(0)) if '.' in m_.group(0) else int(m_.group(0))) if m_ else None
