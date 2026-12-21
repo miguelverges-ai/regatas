@@ -196,6 +196,10 @@ def norm_cat(c):
     return CFG.get('cat_alias', {}).get(base, base) + g
 
 
+SAILTI_FLEETS = {'GOLD': (1, 'Oro'), 'SILVER': (2, 'Plata'), 'BRONZE': (3, 'Bronce'), 'EMERALD': (4, 'Esmeralda'),
+                 'ORO': (1, 'Oro'), 'PLATA': (2, 'Plata'), 'BRONCE': (3, 'Bronce'), 'ESMERALDA': (4, 'Esmeralda')}
+
+
 def parse_table(part):
     # Las filas de la web no cierran </tr>: se corta cada fila donde empieza la siguiente
     body = re.split(r'</table>', part, 1)[0]
@@ -214,8 +218,9 @@ def parse_table(part):
         i_net = next((i for i, h in enumerate(head) if re.search(r'\bNET', h) and 'TOTAL' not in h), None)
         i_tot = next((i for i, h in enumerate(head) if 'TOTAL' in h), None)
         first = max(i for i in (i_net, i_tot) if i is not None) + 1
-        races, codes, struck = [], {}, []
+        races, codes, struck, colors = [], {}, [], []
         for k, td in enumerate(tds[first:len(head)]):
+            colors.append((re.search(r'punt_([A-Za-z]+)', td) or [None, ''])[1])
             vis = text(re.sub(r'<span[^>]*display:\s*none[^>]*>[\s\S]*?</span>', '', td))
             # Formas posibles: '3', '10 RDG', 'DNC', tachado (Federación) o entre paréntesis: '(10)', '(97) DNC', '(97 DNC)'
             paren = vis.startswith('(') and ')' in vis
@@ -243,6 +248,10 @@ def parse_table(part):
             'races': races, 'codes': codes, 'struck': struck,
             'net': num(i_net), 'total': num(i_tot),
         })
+        # Flota de la final (Gold/Silver...): el color de la última prueba. Ordena el ranking antes que los puntos.
+        fin = next((c for c in reversed(colors) if c.upper() in SAILTI_FLEETS), '')
+        if fin:
+            rows[-1]['group'], rows[-1]['group_name'] = SAILTI_FLEETS[fin.upper()]
     n = len(rows)
     for r in rows:
         fill_codes(r, n)
